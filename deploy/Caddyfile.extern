@@ -1,0 +1,12 @@
+# Block att klistra in i en Caddy som redan finns i Proxmox.
+# Byt 10.0.0.50 mot IP:n till maskinen där fsm körs (FSM_PUBLISH=0.0.0.0:8080 i .env).
+missions.tootit.se {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	reverse_proxy 10.0.0.50:8080
+}
