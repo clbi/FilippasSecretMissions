@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { mysteryApi } from './api'
 import { CalendarApp, GateApp, HealthApp, NotesApp, PayApp, PhotosApp, SettingsApp } from './apps/SmallApps'
 import './phone.css'
 
@@ -42,6 +43,11 @@ export function Phone({ onReplayIntro }: { onReplayIntro: () => void }) {
   const [locked, setLocked] = useState(true)
   const [open, setOpen] = useState<string | null>(() => sessionStorage.getItem('fsm.mordgata.app'))
   const navigate = useNavigate()
+
+  // Klockan för lösningstiden startar första gången telefonen öppnas.
+  useEffect(() => {
+    mysteryApi.start().catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (open) sessionStorage.setItem('fsm.mordgata.app', open)

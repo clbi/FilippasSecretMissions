@@ -457,6 +457,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mordgata/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starta klockan när telefonen öppnas första gången
+         * @description Skapar en anonym spelare och sätter cookien fsm_mordgata om den saknas. Ändrar inget för en befintlig spelare.
+         */
+        post: operations["startMystery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mordgata/guesses": {
         parameters: {
             query?: never;
@@ -501,7 +521,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Topplistan, färst anklagelser först */
+        /** Topplistan, färst anklagelser först, sedan kortast tid */
         get: operations["getMysteryLeaderboard"];
         put?: never;
         post?: never;
@@ -791,6 +811,16 @@ export interface components {
             solution?: string[];
             /** @description Namnet på topplistan */
             scoreName?: string;
+            /**
+             * Format: date-time
+             * @description När telefonen öppnades första gången
+             */
+            startedAt?: string;
+            /**
+             * Format: int64
+             * @description Sekunder från start till rätt anklagelse
+             */
+            solveSeconds?: number;
         };
         MysteryAccuseRequest: {
             suspectId: string;
@@ -808,6 +838,11 @@ export interface components {
             guesses: number;
             /** Format: date-time */
             solvedAt: string;
+            /**
+             * Format: int64
+             * @description Sekunder från start till lösning
+             */
+            solveSeconds: number;
         };
         MysteryLeaderboard: {
             entries: components["schemas"]["MysteryLeaderboardEntry"][];
@@ -1616,6 +1651,27 @@ export interface operations {
                     "application/json": components["schemas"]["MysteryState"];
                 };
             };
+        };
+    };
+    startMystery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MysteryState"];
+                };
+            };
+            429: components["responses"]["Error"];
         };
     };
     accuseSuspect: {
