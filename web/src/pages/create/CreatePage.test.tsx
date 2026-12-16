@@ -17,7 +17,7 @@ test('skapar ett spel, sparar spelledarnyckeln och går till spelledarvyn', asyn
   expect(screen.getByRole('alert')).toHaveTextContent('namn')
 
   fireEvent.change(screen.getByLabelText('Vad heter spelet?'), { target: { value: 'Julveckan' } })
-  fireEvent.click(screen.getByRole('button', { name: /🟡 Medel/ }))
+  fireEvent.click(screen.getByRole('radio', { name: /Medel/ }))
   fireEvent.click(screen.getByRole('button', { name: /Skapa spelet/ }))
 
   expect(await screen.findByTestId('location')).toHaveTextContent('/h/RYMD7K')

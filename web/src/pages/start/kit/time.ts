@@ -11,18 +11,6 @@ export function fromLocalInput(v: string) {
 const fmt = new Intl.DateTimeFormat('sv-SE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 export const formatDate = (iso: string) => fmt.format(new Date(iso))
 
-/** "2 dagar 3 tim", "4 tim 12 min", "5 min 3 s" */
-export function formatCountdown(ms: number) {
-  if (ms <= 0) return 'Tiden är ute!'
-  const s = Math.floor(ms / 1000)
-  const d = Math.floor(s / 86400)
-  const h = Math.floor((s % 86400) / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  if (d > 0) return `${d} ${d === 1 ? 'dag' : 'dagar'} ${h} tim`
-  if (h > 0) return `${h} tim ${m} min`
-  return `${m} min ${s % 60} s`
-}
-
 export const phaseLabel: Record<string, string> = {
   lobby: 'Väntar på start',
   active: 'Uppdragen pågår',
