@@ -241,6 +241,31 @@ type MissionLog struct {
 	DoneAt   time.Time
 }
 
+type MysteryGuess struct {
+	ID        uuid.UUID
+	PlayerID  uuid.UUID
+	CaseID    string
+	SuspectID string
+	GuessDay  pgtype.Date
+	Correct   bool
+	CreatedAt time.Time
+}
+
+type MysteryPlayer struct {
+	ID        uuid.UUID
+	TokenHash []byte
+	CreatedAt time.Time
+}
+
+type MysteryScore struct {
+	PlayerID  uuid.UUID
+	CaseID    string
+	Name      string
+	Guesses   int32
+	SolvedAt  time.Time
+	CreatedAt time.Time
+}
+
 type Player struct {
 	ID             uuid.UUID
 	GameID         uuid.UUID

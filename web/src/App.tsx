@@ -1,6 +1,7 @@
 // Alla rutter. Varje sida ägs av en arbetsström (se docs/arbetsstrommar.md).
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { SkullButton } from './mordgata/SkullButton'
 
 const StartPage = lazy(() => import('./pages/start/StartPage'))
 const CreatePage = lazy(() => import('./pages/create/CreatePage'))
@@ -12,6 +13,7 @@ const GuessPage = lazy(() => import('./pages/guess/GuessPage'))
 const JudgePage = lazy(() => import('./pages/judge/JudgePage'))
 const RevealPage = lazy(() => import('./pages/reveal/RevealPage'))
 const DemoPage = lazy(() => import('./components/DemoPage'))
+const MysteryPage = lazy(() => import('./mordgata/MysteryPage'))
 
 export const routes = {
   start: () => '/',
@@ -24,11 +26,13 @@ export const routes = {
   host: (code: string) => `/h/${code}`,
   judge: (code: string) => `/h/${code}/bedom`,
   demo: () => '/demo',
+  mystery: () => '/mordgata',
 }
 
 export default function App() {
   return (
     <BrowserRouter>
+      <SkullButton />
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<StartPage />} />
@@ -41,6 +45,7 @@ export default function App() {
           <Route path="/h/:code" element={<HostPage />} />
           <Route path="/h/:code/bedom" element={<JudgePage />} />
           <Route path="/demo" element={<DemoPage />} />
+          <Route path="/mordgata" element={<MysteryPage />} />
           <Route path="*" element={<StartPage />} />
         </Routes>
       </Suspense>

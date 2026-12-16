@@ -1,0 +1,18 @@
+.mg-skull-button {
+  position: fixed;
+  top: max(6px, env(safe-area-inset-top));
+  right: max(6px, env(safe-area-inset-right));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  opacity: 0.55;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.mg-skull-button:hover,
+.mg-skull-button:focus-visible {
+  opacity: 1;
+  transform: scale(1.15) rotate(-8deg);
+}

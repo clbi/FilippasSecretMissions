@@ -437,6 +437,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mordgata/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Min utredning (anonym spelare via cookien fsm_mordgata)
+         * @description Utan cookie returneras en tom utredning. `solution` skickas bara när gåtan är löst.
+         */
+        get: operations["getMysteryState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mordgata/guesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anklaga en misstänkt (en per dag, svensk tid)
+         * @description Skapar en anonym spelare och sätter cookien fsm_mordgata vid första anklagelsen.
+         */
+        post: operations["accuseSuspect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mordgata/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skriv sitt namn på topplistan (bara efter löst gåta, en gång) */
+        post: operations["submitMysteryScore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mordgata/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topplistan, färst anklagelser först */
+        get: operations["getMysteryLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -626,6 +700,43 @@ export interface components {
             total: number;
             entries: components["schemas"]["RevealEntry"][];
             scores?: components["schemas"]["Score"][] | null;
+        };
+        MysteryGuess: {
+            suspectId: string;
+            correct: boolean;
+            /** Format: date-time */
+            at: string;
+        };
+        MysteryState: {
+            guesses: components["schemas"]["MysteryGuess"][];
+            solved: boolean;
+            canGuessToday: boolean;
+            /** Format: date-time */
+            nextGuessAt: string;
+            /** @description Bara när gåtan är löst */
+            solution?: string[];
+            /** @description Namnet på topplistan */
+            scoreName?: string;
+        };
+        MysteryAccuseRequest: {
+            suspectId: string;
+        };
+        MysteryAccuseResponse: {
+            correct: boolean;
+            state: components["schemas"]["MysteryState"];
+        };
+        MysteryScoreRequest: {
+            name: string;
+        };
+        MysteryLeaderboardEntry: {
+            rank: number;
+            name: string;
+            guesses: number;
+            /** Format: date-time */
+            solvedAt: string;
+        };
+        MysteryLeaderboard: {
+            entries: components["schemas"]["MysteryLeaderboardEntry"][];
         };
     };
     responses: {
@@ -1311,6 +1422,100 @@ export interface operations {
                         index: number;
                         phase: components["schemas"]["Phase"];
                     };
+                };
+            };
+        };
+    };
+    getMysteryState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MysteryState"];
+                };
+            };
+        };
+    };
+    accuseSuspect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MysteryAccuseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MysteryAccuseResponse"];
+                };
+            };
+            400: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+        };
+    };
+    submitMysteryScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MysteryScoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Topplistan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MysteryLeaderboard"];
+                };
+            };
+            400: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+        };
+    };
+    getMysteryLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MysteryLeaderboard"];
                 };
             };
         };
