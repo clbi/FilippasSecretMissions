@@ -17,6 +17,7 @@ import (
 	"github.com/clbi/FilippasSecretMissions/internal/api"
 	"github.com/clbi/FilippasSecretMissions/internal/config"
 	"github.com/clbi/FilippasSecretMissions/internal/db"
+	"github.com/clbi/FilippasSecretMissions/internal/missions"
 	"github.com/clbi/FilippasSecretMissions/internal/server"
 )
 
@@ -47,7 +48,26 @@ func migrate() error {
 	if err != nil {
 		return err
 	}
-	return db.Migrate(context.Background(), cfg.DatabaseURL)
+	ctx := context.Background()
+	if err := db.Migrate(ctx, cfg.DatabaseURL); err != nil {
+		return err
+	}
+	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	return loadBank(ctx, pool)
+}
+
+// loadBank läser in uppdragsbanken (idempotent) efter migreringarna.
+func loadBank(ctx context.Context, pool missions.Execer) error {
+	n, err := missions.LoadEmbeddedBank(ctx, pool)
+	if err != nil {
+		return err
+	}
+	slog.Info("uppdragsbanken inläst", "ändrade", n)
+	return nil
 }
 
 func serve() error {
@@ -66,6 +86,9 @@ func serve() error {
 		return err
 	}
 	defer pool.Close()
+	if err := loadBank(ctx, pool); err != nil {
+		return err
+	}
 
 	a := api.New(pool, cfg)
 	// Stänger gissningen i spel som passerat slutdatum, även om ingen gör något anrop.
