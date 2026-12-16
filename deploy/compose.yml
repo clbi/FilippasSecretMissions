@@ -1,0 +1,63 @@
+# Produktion i Claes Proxmox. Körs från /opt/fsm med `docker compose up -d`.
+# Läs README.md i samma mapp först.
+name: fsm
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?saknas i .env}
+      FSM_DB_PASSWORD: ${FSM_DB_PASSWORD:?saknas i .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fsm"]
+      interval: 5s
+      retries: 30
+    shm_size: 128mb
+
+  app:
+    image: ${FSM_IMAGE:-ghcr.io/clbi/filippassecretmissions:latest}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      FSM_DATABASE_URL: postgres://fsm:${FSM_DB_PASSWORD}@db:5432/fsm?sslmode=disable
+      FSM_BASE_URL: https://${FSM_DOMAIN:-missions.tootit.se}
+      FSM_SECURE_COOKIES: "true"
+    networks: [internal, web]
+    # Bara för en Caddy som redan finns på en annan maskin, se README. Standard: bara localhost.
+    ports: ["${FSM_PUBLISH:-127.0.0.1:8080}:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: [caddy]
+    depends_on: [app]
+    environment:
+      FSM_DOMAIN: ${FSM_DOMAIN:-missions.tootit.se}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [web]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  internal: { internal: true }
+  web: {}
+
+volumes:
+  dbdata:
+  caddydata:
+  caddyconfig:

@@ -1,0 +1,15 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$FSM_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# SSE (/api/games/*/events) flushas direkt av reverse_proxy.
+	reverse_proxy app:8080
+}

@@ -135,3 +135,14 @@ type HostViewDTO struct {
 	ExcludedCount      int64           `json:"excludedCount"`
 	CustomMissionCount int64           `json:"customMissionCount"`
 }
+
+// HostMissionDTO är ett uppdrag i spelledarens lista (banken + egna).
+// Säger aldrig vem som har fått uppdraget.
+type HostMissionDTO struct {
+	ID       string `json:"id"`
+	Text     string `json:"text"`
+	Category string `json:"category"`
+	Level    string `json:"level"`
+	Custom   bool   `json:"custom"`
+	Excluded bool   `json:"excluded"`
+}

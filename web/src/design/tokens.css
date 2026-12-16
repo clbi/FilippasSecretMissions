@@ -1,0 +1,114 @@
+/*
+ * Designtokens för Filippas Secret Missions.
+ * Två teman: rymd (standard) och jul. Temat väljs med data-theme på <html>
+ * (se design/theme.tsx). Allt annat i appen ska använda variablerna här.
+ */
+:root,
+[data-theme='space'] {
+  /* Ytor */
+  --bg: #0b1033;
+  --bg-deep: #050820;
+  --surface: #161d4f;
+  --surface-2: #212a6b;
+  --surface-border: #343f8f;
+  --overlay: rgba(5, 8, 32, 0.82);
+
+  /* Text */
+  --text: #f4f6ff;
+  --text-muted: #b8c0ee;
+  --text-on-accent: #0b1033;
+
+  /* Accenter (neon) */
+  --primary: #3ef0c8;
+  --primary-strong: #1bc9a2;
+  --secondary: #8b7bff;
+  --secondary-strong: #6b58f0;
+  --danger: #ff5a6e;
+  --danger-strong: #e33a50;
+  --warning: #ffd23f;
+  --success: #3ef07a;
+  --glow: 0 0 24px rgba(62, 240, 200, 0.45);
+
+  /* Bakgrund */
+  --sky: radial-gradient(ellipse at 20% 0%, #24307a 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 100%, #3a1f6e 0%, transparent 50%),
+    linear-gradient(180deg, #0b1033 0%, #050820 100%);
+  --star: rgba(255, 255, 255, 0.85);
+
+  /* Konfetti */
+  --confetti-1: #3ef0c8;
+  --confetti-2: #8b7bff;
+  --confetti-3: #ffd23f;
+  --confetti-4: #ff5a6e;
+  --confetti-5: #5ac8ff;
+}
+
+[data-theme='christmas'] {
+  --bg: #0c2a1f;
+  --bg-deep: #061811;
+  --surface: #143d2e;
+  --surface-2: #1d5240;
+  --surface-border: #2f6e57;
+  --overlay: rgba(6, 24, 17, 0.85);
+
+  --text: #fffaf0;
+  --text-muted: #d6e6d9;
+  --text-on-accent: #2b0a0a;
+
+  --primary: #ffcf4a; /* guld */
+  --primary-strong: #e6b02a;
+  --secondary: #e8434f; /* juleröd */
+  --secondary-strong: #c42b37;
+  --danger: #ff7a6e;
+  --danger-strong: #e0584b;
+  --warning: #ffcf4a;
+  --success: #7ee08a;
+  --glow: 0 0 24px rgba(255, 207, 74, 0.45);
+
+  --sky: radial-gradient(ellipse at 50% 0%, #1f5a44 0%, transparent 60%),
+    linear-gradient(180deg, #0c2a1f 0%, #061811 100%);
+  --star: rgba(255, 250, 230, 0.9);
+
+  --confetti-1: #ffcf4a;
+  --confetti-2: #e8434f;
+  --confetti-3: #ffffff;
+  --confetti-4: #7ee08a;
+  --confetti-5: #ffb3b3;
+}
+
+:root {
+  /* Typsnitt: systemets rundade typsnitt där det finns, inga externa fonter (CSP) */
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, Roboto,
+    sans-serif;
+  --font-display: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui,
+    sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 2.2rem;
+  --text-3xl: 3rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Barnvänligt: inga tryckytor under 56 px */
+  --tap: 56px;
+  --tap-lg: 72px;
+
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --content-width: 560px;
+}
