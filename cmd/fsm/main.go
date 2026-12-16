@@ -68,6 +68,8 @@ func serve() error {
 	defer pool.Close()
 
 	a := api.New(pool, cfg)
+	// Stänger gissningen i spel som passerat slutdatum, även om ingen gör något anrop.
+	go a.RunPhaseTicker(ctx, time.Minute)
 	health := func(w http.ResponseWriter, r *http.Request) {
 		c, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
