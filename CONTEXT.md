@@ -12,7 +12,6 @@
 | **Utdelning** | När servern slumpar ett unikt uppdrag till varje deltagare. | |
 | **Logg** | Deltagarens privata anteckningar om när uppdraget utfördes. Visas vid avslöjandet. | |
 | **Lockbete** | Ett uppdrag ur banken som inte delats ut men visas i gissningslistan. | |
-| **Gissning** | En deltagares gissning på en annan deltagares uppdrag, ur listan eller fritext. Kan markeras rätt av den gissade direkt, annars av spelledaren vid avslöjandet. | |
-| **Gissningsläge** | Väljs när spelet skapas: *Bara i slutet* eller *En gång per dag* (en gissningsrunda per dag). | |
+| **Gissning** | En deltagares gissning på en annan deltagares uppdrag, ur listan eller fritext. En per deltagare, kan lämnas när som helst och låses direkt. Resultatet visas först vid avslöjandet. | |
 | **Avslöjande** | Fasen där uppdragen visas en deltagare i taget och poängen räknas. | |
-| **Fas** | Spelets läge: Lobby, Aktiv, Gissning, Avslöjande, Avslutat. Styrs bara av servern. | status |
+| **Fas** | Spelets läge: Lobby, Aktiv, Sista gissning, Avslöjande, Avslutat. Styrs bara av servern. | status |
