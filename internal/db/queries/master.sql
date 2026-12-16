@@ -112,3 +112,50 @@ SELECT
 -- Hur många som anklagat varje misstänkt. Visar inte vem som är rätt.
 SELECT suspect_id, count(*)::bigint AS count FROM mystery_guesses
 WHERE case_id = $1 GROUP BY suspect_id ORDER BY count DESC, suspect_id;
+
+-- name: MasterMysteryTime :one
+-- Tid i mordgåtan: aktiv tid från hjärtslag och lösningstid från start.
+WITH solves AS (
+    SELECT greatest(0, extract(epoch FROM g.created_at - p.started_at))::float8 AS t
+    FROM mystery_guesses g JOIN mystery_players p ON p.id = g.player_id
+    WHERE g.case_id = sqlc.arg(case_id)::text AND g.correct
+), per_player AS (
+    SELECT sum(active_seconds) AS s FROM mystery_visits GROUP BY player_id
+)
+SELECT
+    COALESCE((SELECT sum(s) FROM per_player), 0)::bigint AS total_active_seconds,
+    COALESCE((SELECT avg(s) FROM per_player), 0)::float8 AS avg_active_seconds,
+    COALESCE((SELECT avg(t) FROM solves), 0)::float8 AS avg_solve_seconds,
+    COALESCE((SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY t) FROM solves), 0)::float8 AS median_solve_seconds,
+    COALESCE((SELECT min(t) FROM solves), 0)::bigint AS fastest_solve_seconds;
+
+-- name: MasterMysteryCountries :many
+-- Spelare per land (Cloudflares landskod, tom om okänt).
+SELECT country AS key, count(DISTINCT player_id)::bigint AS count
+FROM mystery_visits GROUP BY country ORDER BY count DESC, country LIMIT 15;
+
+-- name: MasterMysteryCities :many
+SELECT city, region, country, count(DISTINCT player_id)::bigint AS count
+FROM mystery_visits WHERE city <> ''
+GROUP BY city, region, country ORDER BY count DESC, city LIMIT 15;
+
+-- name: MasterMysteryPlayers :many
+-- De senast aktiva utredarna med tid, anklagelser, IP och plats.
+SELECT
+    p.started_at,
+    COALESCE(max(v.last_seen), p.started_at)::timestamptz AS last_seen,
+    COALESCE(sum(v.active_seconds), 0)::bigint AS active_seconds,
+    COALESCE(sum(v.requests), 0)::bigint AS requests,
+    (SELECT count(*) FROM mystery_guesses g WHERE g.player_id = p.id AND g.case_id = sqlc.arg(case_id)::text)::bigint AS guesses,
+    -- -1 = inte löst än
+    COALESCE((SELECT greatest(0, extract(epoch FROM g.created_at - p.started_at))::bigint
+       FROM mystery_guesses g WHERE g.player_id = p.id AND g.case_id = sqlc.arg(case_id)::text AND g.correct LIMIT 1), -1)::bigint AS solve_seconds,
+    COALESCE((SELECT s.name FROM mystery_scores s WHERE s.player_id = p.id AND s.case_id = sqlc.arg(case_id)::text), '')::text AS score_name,
+    COALESCE(array_agg(DISTINCT v.ip) FILTER (WHERE v.ip IS NOT NULL), '{}')::text[] AS ips,
+    COALESCE(array_agg(DISTINCT concat_ws(', ', NULLIF(v.city, ''), NULLIF(v.region, ''), NULLIF(v.country, '')))
+             FILTER (WHERE v.country <> '' OR v.city <> ''), '{}')::text[] AS places
+FROM mystery_players p
+LEFT JOIN mystery_visits v ON v.player_id = p.id
+GROUP BY p.id
+ORDER BY last_seen DESC
+LIMIT sqlc.arg(lim);

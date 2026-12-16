@@ -486,6 +486,14 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MysteryState' }
         '429': { $ref: '#/components/responses/Error' }
+  /api/mordgata/ping:
+    post:
+      tags: [mordgåta]
+      summary: Hjärtslag medan telefonen är öppen (för speltid i /master)
+      description: Gör ingenting utan cookien fsm_mordgata. Skapar aldrig en ny spelare.
+      operationId: pingMystery
+      responses:
+        '204': { description: OK }
   /api/mordgata/guesses:
     post:
       tags: [mordgåta]
@@ -990,7 +998,7 @@ components:
         timesGuessed: { type: integer }
     MasterMystery:
       type: object
-      required: [players, investigators, guesses, solved, onLeaderboard, avgGuessesToSolve, suspects, leaderboard]
+      required: [players, investigators, guesses, solved, onLeaderboard, avgGuessesToSolve, suspects, leaderboard, totalActiveSeconds, avgActiveSeconds, avgSolveSeconds, medianSolveSeconds, fastestSolveSeconds, countries, cities, recentPlayers, visitRetentionDays]
       properties:
         players: { type: integer }
         investigators: { type: integer }
@@ -999,6 +1007,15 @@ components:
         onLeaderboard: { type: integer }
         avgGuessesToSolve: { type: number }
         suspects: { type: array, items: { $ref: '#/components/schemas/MasterCount' } }
+        totalActiveSeconds: { type: integer }
+        avgActiveSeconds: { type: number }
+        avgSolveSeconds: { type: number }
+        medianSolveSeconds: { type: number }
+        fastestSolveSeconds: { type: integer }
+        countries: { type: array, items: { $ref: '#/components/schemas/MasterCount' } }
+        cities: { type: array, items: { $ref: '#/components/schemas/MasterCount' } }
+        recentPlayers: { type: array, items: { $ref: '#/components/schemas/MasterMysteryPlayer' } }
+        visitRetentionDays: { type: integer }
         leaderboard: { type: array, items: { $ref: '#/components/schemas/MysteryLeaderboardEntry' } }
     MasterDashboard:
       type: object
@@ -1014,3 +1031,17 @@ components:
         recentGames: { type: array, items: { $ref: '#/components/schemas/MasterGameSummary' } }
         topMissions: { type: array, items: { $ref: '#/components/schemas/MasterTopMission' } }
         mystery: { $ref: '#/components/schemas/MasterMystery' }
+    MasterMysteryPlayer:
+      type: object
+      required: [startedAt, lastSeen, activeSeconds, requests, guesses, solved, solveSeconds, scoreName, ips, places]
+      properties:
+        startedAt: { type: string, format: date-time }
+        lastSeen: { type: string, format: date-time }
+        activeSeconds: { type: integer }
+        requests: { type: integer }
+        guesses: { type: integer }
+        solved: { type: boolean }
+        solveSeconds: { type: integer, description: 0 om inte löst }
+        scoreName: { type: string }
+        ips: { type: array, items: { type: string } }
+        places: { type: array, items: { type: string } }

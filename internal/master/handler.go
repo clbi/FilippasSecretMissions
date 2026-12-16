@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -27,14 +28,15 @@ import (
 )
 
 const (
-	cookieName  = "fsm_master"
-	cookiePath  = "/api/master"
-	sessionTTL  = 12 * time.Hour
-	maxBody     = 4 << 10
-	activityLen = 30 // dagar i aktivitetsgrafen
-	recentGames = 25
-	topMissions = 10
-	topScores   = 10
+	cookieName          = "fsm_master"
+	cookiePath          = "/api/master"
+	sessionTTL          = 12 * time.Hour
+	maxBody             = 4 << 10
+	activityLen         = 30 // dagar i aktivitetsgrafen
+	recentGames         = 25
+	topMissions         = 10
+	topScores           = 10
+	recentInvestigators = 50
 	// Misslyckade inloggningar per IP inom loginWindow, och totalt (mot
 	// gissningar från många adresser).
 	loginFailuresPerIP  = 5
@@ -170,10 +172,24 @@ type TopMissionDTO struct {
 }
 
 type MysteryScoreDTO struct {
-	Rank     int       `json:"rank"`
-	Name     string    `json:"name"`
-	Guesses  int       `json:"guesses"`
-	SolvedAt time.Time `json:"solvedAt"`
+	Rank         int       `json:"rank"`
+	Name         string    `json:"name"`
+	Guesses      int       `json:"guesses"`
+	SolvedAt     time.Time `json:"solvedAt"`
+	SolveSeconds int64     `json:"solveSeconds"`
+}
+
+type MysteryPlayerDTO struct {
+	StartedAt     time.Time `json:"startedAt"`
+	LastSeen      time.Time `json:"lastSeen"`
+	ActiveSeconds int64     `json:"activeSeconds"`
+	Requests      int64     `json:"requests"`
+	Guesses       int64     `json:"guesses"`
+	Solved        bool      `json:"solved"`
+	SolveSeconds  int64     `json:"solveSeconds"`
+	ScoreName     string    `json:"scoreName"`
+	IPs           []string  `json:"ips"`
+	Places        []string  `json:"places"`
 }
 
 type MysteryDTO struct {
@@ -185,6 +201,16 @@ type MysteryDTO struct {
 	AvgGuessesToSolve float64           `json:"avgGuessesToSolve"`
 	Suspects          []CountDTO        `json:"suspects"`
 	Leaderboard       []MysteryScoreDTO `json:"leaderboard"`
+
+	TotalActiveSeconds  int64              `json:"totalActiveSeconds"`
+	AvgActiveSeconds    float64            `json:"avgActiveSeconds"`
+	AvgSolveSeconds     float64            `json:"avgSolveSeconds"`
+	MedianSolveSeconds  float64            `json:"medianSolveSeconds"`
+	FastestSolveSeconds int64              `json:"fastestSolveSeconds"`
+	Countries           []CountDTO         `json:"countries"`
+	Cities              []CountDTO         `json:"cities"`
+	RecentPlayers       []MysteryPlayerDTO `json:"recentPlayers"`
+	VisitRetentionDays  int                `json:"visitRetentionDays"`
 }
 
 type DashboardDTO struct {
@@ -413,11 +439,79 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request, _ sqlc.Maste
 	d.Mystery.Leaderboard = make([]MysteryScoreDTO, 0, len(lb))
 	for i, e := range lb {
 		d.Mystery.Leaderboard = append(d.Mystery.Leaderboard, MysteryScoreDTO{
-			Rank: i + 1, Name: e.Name, Guesses: int(e.Guesses), SolvedAt: e.SolvedAt,
+			Rank: i + 1, Name: e.Name, Guesses: int(e.Guesses), SolvedAt: e.SolvedAt, SolveSeconds: e.SolveSeconds,
 		})
+	}
+	if err := h.mysteryVisits(r, &d.Mystery); err != nil {
+		internalError(w, r, err)
+		return
 	}
 
 	writeJSON(w, http.StatusOK, d)
+}
+
+// mysteryVisits fyller i tid, platser och de senaste utredarna.
+func (h *Handler) mysteryVisits(r *http.Request, m *MysteryDTO) error {
+	ctx := r.Context()
+	m.VisitRetentionDays = mordgata.VisitRetentionDays
+	t, err := h.q.MasterMysteryTime(ctx, mordgata.CaseID)
+	if err != nil {
+		return err
+	}
+	m.TotalActiveSeconds = t.TotalActiveSeconds
+	m.AvgActiveSeconds = math.Round(t.AvgActiveSeconds)
+	m.AvgSolveSeconds = math.Round(t.AvgSolveSeconds)
+	m.MedianSolveSeconds = math.Round(t.MedianSolveSeconds)
+	m.FastestSolveSeconds = t.FastestSolveSeconds
+
+	countries, err := h.q.MasterMysteryCountries(ctx)
+	if err != nil {
+		return err
+	}
+	m.Countries = make([]CountDTO, 0, len(countries))
+	for _, c := range countries {
+		m.Countries = append(m.Countries, CountDTO{Key: c.Key, Count: c.Count})
+	}
+
+	cities, err := h.q.MasterMysteryCities(ctx)
+	if err != nil {
+		return err
+	}
+	m.Cities = make([]CountDTO, 0, len(cities))
+	for _, c := range cities {
+		// Kort etikett: ort och land. Regionen finns per utredare.
+		key := c.City
+		if c.Country != "" {
+			key += ", " + c.Country
+		}
+		m.Cities = append(m.Cities, CountDTO{Key: key, Count: c.Count})
+	}
+
+	players, err := h.q.MasterMysteryPlayers(ctx, sqlc.MasterMysteryPlayersParams{CaseID: mordgata.CaseID, Lim: recentInvestigators})
+	if err != nil {
+		return err
+	}
+	m.RecentPlayers = make([]MysteryPlayerDTO, 0, len(players))
+	for _, p := range players {
+		dto := MysteryPlayerDTO{
+			StartedAt: p.StartedAt, LastSeen: p.LastSeen, ActiveSeconds: p.ActiveSeconds,
+			Requests: p.Requests, Guesses: p.Guesses, ScoreName: p.ScoreName,
+			IPs: nonNil(p.Ips), Places: nonNil(p.Places),
+		}
+		if p.SolveSeconds >= 0 {
+			dto.Solved = true
+			dto.SolveSeconds = p.SolveSeconds
+		}
+		m.RecentPlayers = append(m.RecentPlayers, dto)
+	}
+	return nil
+}
+
+func nonNil(s []string) []string {
+	if s == nil {
+		return []string{}
+	}
+	return s
 }
 
 // ---- mellanvaror och hjälpare ----

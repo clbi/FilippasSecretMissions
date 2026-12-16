@@ -243,6 +243,144 @@ func (q *Queries) MasterGamesByTheme(ctx context.Context) ([]MasterGamesByThemeR
 	return items, nil
 }
 
+const masterMysteryCities = `-- name: MasterMysteryCities :many
+SELECT city, region, country, count(DISTINCT player_id)::bigint AS count
+FROM mystery_visits WHERE city <> ''
+GROUP BY city, region, country ORDER BY count DESC, city LIMIT 15
+`
+
+type MasterMysteryCitiesRow struct {
+	City    string
+	Region  string
+	Country string
+	Count   int64
+}
+
+func (q *Queries) MasterMysteryCities(ctx context.Context) ([]MasterMysteryCitiesRow, error) {
+	rows, err := q.db.Query(ctx, masterMysteryCities)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []MasterMysteryCitiesRow
+	for rows.Next() {
+		var i MasterMysteryCitiesRow
+		if err := rows.Scan(
+			&i.City,
+			&i.Region,
+			&i.Country,
+			&i.Count,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const masterMysteryCountries = `-- name: MasterMysteryCountries :many
+SELECT country AS key, count(DISTINCT player_id)::bigint AS count
+FROM mystery_visits GROUP BY country ORDER BY count DESC, country LIMIT 15
+`
+
+type MasterMysteryCountriesRow struct {
+	Key   string
+	Count int64
+}
+
+// Spelare per land (Cloudflares landskod, tom om okänt).
+func (q *Queries) MasterMysteryCountries(ctx context.Context) ([]MasterMysteryCountriesRow, error) {
+	rows, err := q.db.Query(ctx, masterMysteryCountries)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []MasterMysteryCountriesRow
+	for rows.Next() {
+		var i MasterMysteryCountriesRow
+		if err := rows.Scan(&i.Key, &i.Count); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const masterMysteryPlayers = `-- name: MasterMysteryPlayers :many
+SELECT
+    p.started_at,
+    COALESCE(max(v.last_seen), p.started_at)::timestamptz AS last_seen,
+    COALESCE(sum(v.active_seconds), 0)::bigint AS active_seconds,
+    COALESCE(sum(v.requests), 0)::bigint AS requests,
+    (SELECT count(*) FROM mystery_guesses g WHERE g.player_id = p.id AND g.case_id = $1::text)::bigint AS guesses,
+    -- -1 = inte löst än
+    COALESCE((SELECT greatest(0, extract(epoch FROM g.created_at - p.started_at))::bigint
+       FROM mystery_guesses g WHERE g.player_id = p.id AND g.case_id = $1::text AND g.correct LIMIT 1), -1)::bigint AS solve_seconds,
+    COALESCE((SELECT s.name FROM mystery_scores s WHERE s.player_id = p.id AND s.case_id = $1::text), '')::text AS score_name,
+    COALESCE(array_agg(DISTINCT v.ip) FILTER (WHERE v.ip IS NOT NULL), '{}')::text[] AS ips,
+    COALESCE(array_agg(DISTINCT concat_ws(', ', NULLIF(v.city, ''), NULLIF(v.region, ''), NULLIF(v.country, '')))
+             FILTER (WHERE v.country <> '' OR v.city <> ''), '{}')::text[] AS places
+FROM mystery_players p
+LEFT JOIN mystery_visits v ON v.player_id = p.id
+GROUP BY p.id
+ORDER BY last_seen DESC
+LIMIT $2
+`
+
+type MasterMysteryPlayersParams struct {
+	CaseID string
+	Lim    int32
+}
+
+type MasterMysteryPlayersRow struct {
+	StartedAt     time.Time
+	LastSeen      time.Time
+	ActiveSeconds int64
+	Requests      int64
+	Guesses       int64
+	SolveSeconds  int64
+	ScoreName     string
+	Ips           []string
+	Places        []string
+}
+
+// De senast aktiva utredarna med tid, anklagelser, IP och plats.
+func (q *Queries) MasterMysteryPlayers(ctx context.Context, arg MasterMysteryPlayersParams) ([]MasterMysteryPlayersRow, error) {
+	rows, err := q.db.Query(ctx, masterMysteryPlayers, arg.CaseID, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []MasterMysteryPlayersRow
+	for rows.Next() {
+		var i MasterMysteryPlayersRow
+		if err := rows.Scan(
+			&i.StartedAt,
+			&i.LastSeen,
+			&i.ActiveSeconds,
+			&i.Requests,
+			&i.Guesses,
+			&i.SolveSeconds,
+			&i.ScoreName,
+			&i.Ips,
+			&i.Places,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const masterMysterySuspects = `-- name: MasterMysterySuspects :many
 SELECT suspect_id, count(*)::bigint AS count FROM mystery_guesses
 WHERE case_id = $1 GROUP BY suspect_id ORDER BY count DESC, suspect_id
@@ -272,6 +410,44 @@ func (q *Queries) MasterMysterySuspects(ctx context.Context, caseID string) ([]M
 		return nil, err
 	}
 	return items, nil
+}
+
+const masterMysteryTime = `-- name: MasterMysteryTime :one
+WITH solves AS (
+    SELECT greatest(0, extract(epoch FROM g.created_at - p.started_at))::float8 AS t
+    FROM mystery_guesses g JOIN mystery_players p ON p.id = g.player_id
+    WHERE g.case_id = $1::text AND g.correct
+), per_player AS (
+    SELECT sum(active_seconds) AS s FROM mystery_visits GROUP BY player_id
+)
+SELECT
+    COALESCE((SELECT sum(s) FROM per_player), 0)::bigint AS total_active_seconds,
+    COALESCE((SELECT avg(s) FROM per_player), 0)::float8 AS avg_active_seconds,
+    COALESCE((SELECT avg(t) FROM solves), 0)::float8 AS avg_solve_seconds,
+    COALESCE((SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY t) FROM solves), 0)::float8 AS median_solve_seconds,
+    COALESCE((SELECT min(t) FROM solves), 0)::bigint AS fastest_solve_seconds
+`
+
+type MasterMysteryTimeRow struct {
+	TotalActiveSeconds  int64
+	AvgActiveSeconds    float64
+	AvgSolveSeconds     float64
+	MedianSolveSeconds  float64
+	FastestSolveSeconds int64
+}
+
+// Tid i mordgåtan: aktiv tid från hjärtslag och lösningstid från start.
+func (q *Queries) MasterMysteryTime(ctx context.Context, caseID string) (MasterMysteryTimeRow, error) {
+	row := q.db.QueryRow(ctx, masterMysteryTime, caseID)
+	var i MasterMysteryTimeRow
+	err := row.Scan(
+		&i.TotalActiveSeconds,
+		&i.AvgActiveSeconds,
+		&i.AvgSolveSeconds,
+		&i.MedianSolveSeconds,
+		&i.FastestSolveSeconds,
+	)
+	return i, err
 }
 
 const masterMysteryTotals = `-- name: MasterMysteryTotals :one

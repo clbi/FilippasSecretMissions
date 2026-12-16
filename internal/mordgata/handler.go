@@ -55,6 +55,7 @@ type Handler struct {
 	secureCookies bool
 	now           func() time.Time
 	newPlayers    *auth.Limiter
+	purger        visitPurger
 }
 
 // New skapar en Handler. db är oftast en *pgxpool.Pool.
@@ -78,6 +79,7 @@ func (h *Handler) SetClock(now func() time.Time) {
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/mordgata/state", h.getState)
 	mux.HandleFunc("POST /api/mordgata/start", h.sameOrigin(h.start))
+	mux.HandleFunc("POST /api/mordgata/ping", h.sameOrigin(h.ping))
 	mux.HandleFunc("POST /api/mordgata/guesses", h.sameOrigin(h.accuse))
 	mux.HandleFunc("POST /api/mordgata/score", h.sameOrigin(h.submitScore))
 	mux.HandleFunc("GET /api/mordgata/leaderboard", h.getLeaderboard)
@@ -195,6 +197,7 @@ func (h *Handler) ensurePlayer(w http.ResponseWriter, r *http.Request) (sqlc.Mys
 		return p, false
 	}
 	h.setCookie(w, token)
+	h.recordVisit(r, p)
 	return p, true
 }
 
@@ -347,6 +350,7 @@ func (h *Handler) player(r *http.Request) (sqlc.MysteryPlayer, bool, error) {
 	if err != nil {
 		return sqlc.MysteryPlayer{}, false, err
 	}
+	h.recordVisit(r, p)
 	return p, true, nil
 }
 

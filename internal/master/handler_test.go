@@ -202,6 +202,12 @@ func TestDashboardCountsWithoutLeaking(t *testing.T) {
 	mp := uuid.New()
 	e.exec(`INSERT INTO mystery_players (id, token_hash) VALUES ($1, '\x03')`, mp)
 	e.exec(`INSERT INTO mystery_guesses (player_id, case_id, suspect_id, guess_day, correct) VALUES ($1, 'sista-gloggen', 'maria', '2026-12-19', false)`, mp)
+	e.exec(`INSERT INTO mystery_visits (player_id, day, ip, country, city, first_seen, last_seen, active_seconds)
+		VALUES ($1, '2026-12-19', '198.51.100.7', 'SE', 'Göteborg', now(), now(), 600)`, mp)
+	mp2 := uuid.New()
+	e.exec(`INSERT INTO mystery_players (id, token_hash, started_at) VALUES ($1, '\x04', now() - interval '2 hours')`, mp2)
+	e.exec(`INSERT INTO mystery_guesses (player_id, case_id, suspect_id, guess_day, correct, created_at)
+		VALUES ($1, 'sista-gloggen', 'oskar', '2026-12-19', true, now() - interval '1 hour')`, mp2)
 	e.exec(`INSERT INTO mystery_scores (player_id, case_id, name, guesses, solved_at) VALUES ($1, 'sista-gloggen', 'Detektiven', 2, now())`, mp)
 
 	c := e.login()
@@ -231,8 +237,29 @@ func TestDashboardCountsWithoutLeaking(t *testing.T) {
 		t.Fatalf("spel %d, dagar %d", len(d.RecentGames), len(d.Activity))
 	}
 	m := d.Mystery
-	if m.Players != 1 || m.Guesses != 1 || len(m.Leaderboard) != 1 || m.Leaderboard[0].Name != "Detektiven" || len(m.Suspects) != 1 {
+	if m.Players != 2 || m.Guesses != 2 || len(m.Leaderboard) != 1 || m.Leaderboard[0].Name != "Detektiven" || len(m.Suspects) != 2 {
 		t.Fatalf("mordgåta: %+v", m)
+	}
+	if m.TotalActiveSeconds != 600 || m.FastestSolveSeconds != 3600 || m.MedianSolveSeconds != 3600 || m.VisitRetentionDays != 90 {
+		t.Fatalf("tider: %+v", m)
+	}
+	if len(m.Countries) != 1 || m.Countries[0].Key != "SE" || len(m.Cities) != 1 || m.Cities[0].Key != "Göteborg, SE" {
+		t.Fatalf("platser: %+v %+v", m.Countries, m.Cities)
+	}
+	if len(m.RecentPlayers) != 2 {
+		t.Fatalf("utredare: %+v", m.RecentPlayers)
+	}
+	var withIP, solved int
+	for _, p := range m.RecentPlayers {
+		if len(p.IPs) == 1 && p.IPs[0] == "198.51.100.7" && p.ActiveSeconds == 600 && p.Places[0] == "Göteborg, SE" {
+			withIP++
+		}
+		if p.Solved && p.SolveSeconds == 3600 && len(p.IPs) == 0 {
+			solved++
+		}
+	}
+	if withIP != 1 || solved != 1 {
+		t.Fatalf("utredare: %+v", m.RecentPlayers)
 	}
 }
 

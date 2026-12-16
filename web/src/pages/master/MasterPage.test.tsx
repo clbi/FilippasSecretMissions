@@ -52,12 +52,39 @@ const dashboard = {
     onLeaderboard: 2,
     avgGuessesToSolve: 4.5,
     suspects: [{ key: 'maria', count: 5 }],
-    leaderboard: [{ rank: 1, name: 'Detektiven', guesses: 2, solvedAt: '2026-12-19T20:00:00Z' }],
+    leaderboard: [{ rank: 1, name: 'Detektiven', guesses: 2, solvedAt: '2026-12-19T20:00:00Z', solveSeconds: 5400 }],
+    totalActiveSeconds: 7200,
+    avgActiveSeconds: 900,
+    avgSolveSeconds: 5400,
+    medianSolveSeconds: 5400,
+    fastestSolveSeconds: 3000,
+    countries: [
+      { key: 'SE', count: 7 },
+      { key: '', count: 1 },
+    ],
+    cities: [{ key: 'Göteborg, SE', count: 4 }],
+    visitRetentionDays: 90,
+    recentPlayers: [
+      {
+        startedAt: '2026-12-19T18:00:00Z',
+        lastSeen: '2026-12-19T19:30:00Z',
+        activeSeconds: 1500,
+        requests: 30,
+        guesses: 2,
+        solved: true,
+        solveSeconds: 5400,
+        scoreName: 'Detektiven',
+        ips: ['198.51.100.7'],
+        places: ['Göteborg, Västra Götaland, SE'],
+      },
+    ],
   },
 }
 
 function json(status: number, body: unknown) {
-  return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))
+  return Promise.resolve(
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }),
+  )
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -67,7 +94,8 @@ describe('MasterPage', () => {
     let loggedIn = false
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
       const url = String(input)
-      if (url === '/api/master/me') return loggedIn ? json(200, { email: 'a@b.se' }) : json(401, { message: 'Logga in först.' })
+      if (url === '/api/master/me')
+        return loggedIn ? json(200, { email: 'a@b.se' }) : json(401, { message: 'Logga in först.' })
       if (url === '/api/master/login') {
         const body = JSON.parse(String(init?.body))
         if (body.password !== 'rätt') return json(401, { message: 'Fel e-post eller lösenord.' })
@@ -92,6 +120,11 @@ describe('MasterPage', () => {
     expect(screen.getByText('Julafton hos mormor')).toBeInTheDocument()
     expect(screen.getByText('Maria Sundberg')).toBeInTheDocument()
     expect(screen.getByText('1. Detektiven')).toBeInTheDocument()
+    expect(screen.getByText('198.51.100.7')).toBeInTheDocument()
+    expect(screen.getByText('Göteborg, Västra Götaland, Sverige')).toBeInTheDocument()
+    expect(screen.getByText('Sverige')).toBeInTheDocument()
+    expect(screen.getByText('Okänt')).toBeInTheDocument()
+    expect(screen.getByText('25 min 0 s')).toBeInTheDocument()
     // Igång = aktiva + bedömning + avslöjande.
     await waitFor(() => expect(screen.getByText('Spel igång').previousSibling).toHaveTextContent('4'))
     expect(fetchMock).toHaveBeenCalledWith('/api/master/dashboard', expect.anything())

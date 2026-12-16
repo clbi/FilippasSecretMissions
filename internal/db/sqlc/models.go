@@ -273,6 +273,19 @@ type MysteryScore struct {
 	CreatedAt time.Time
 }
 
+type MysteryVisit struct {
+	PlayerID      uuid.UUID
+	Day           pgtype.Date
+	Ip            string
+	Country       string
+	Region        string
+	City          string
+	FirstSeen     time.Time
+	LastSeen      time.Time
+	ActiveSeconds int32
+	Requests      int32
+}
+
 type Player struct {
 	ID             uuid.UUID
 	GameID         uuid.UUID
