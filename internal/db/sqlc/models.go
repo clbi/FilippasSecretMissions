@@ -261,6 +261,7 @@ type MysteryPlayer struct {
 	ID        uuid.UUID
 	TokenHash []byte
 	CreatedAt time.Time
+	StartedAt time.Time
 }
 
 type MysteryScore struct {

@@ -14,8 +14,8 @@ import (
 )
 
 const createMysteryGuess = `-- name: CreateMysteryGuess :one
-INSERT INTO mystery_guesses (player_id, case_id, suspect_id, guess_day, correct)
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO mystery_guesses (player_id, case_id, suspect_id, guess_day, correct, created_at)
+VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING id, player_id, case_id, suspect_id, guess_day, correct, created_at
 `
 
@@ -25,6 +25,7 @@ type CreateMysteryGuessParams struct {
 	SuspectID string
 	GuessDay  pgtype.Date
 	Correct   bool
+	CreatedAt time.Time
 }
 
 func (q *Queries) CreateMysteryGuess(ctx context.Context, arg CreateMysteryGuessParams) (MysteryGuess, error) {
@@ -34,6 +35,7 @@ func (q *Queries) CreateMysteryGuess(ctx context.Context, arg CreateMysteryGuess
 		arg.SuspectID,
 		arg.GuessDay,
 		arg.Correct,
+		arg.CreatedAt,
 	)
 	var i MysteryGuess
 	err := row.Scan(
@@ -50,14 +52,24 @@ func (q *Queries) CreateMysteryGuess(ctx context.Context, arg CreateMysteryGuess
 
 const createMysteryPlayer = `-- name: CreateMysteryPlayer :one
 
-INSERT INTO mystery_players (token_hash) VALUES ($1) RETURNING id, token_hash, created_at
+INSERT INTO mystery_players (token_hash, started_at) VALUES ($1, $2) RETURNING id, token_hash, created_at, started_at
 `
 
+type CreateMysteryPlayerParams struct {
+	TokenHash []byte
+	StartedAt time.Time
+}
+
 // Mordgåtan (dödskallen) äger den här filen. Se internal/mordgata.
-func (q *Queries) CreateMysteryPlayer(ctx context.Context, tokenHash []byte) (MysteryPlayer, error) {
-	row := q.db.QueryRow(ctx, createMysteryPlayer, tokenHash)
+func (q *Queries) CreateMysteryPlayer(ctx context.Context, arg CreateMysteryPlayerParams) (MysteryPlayer, error) {
+	row := q.db.QueryRow(ctx, createMysteryPlayer, arg.TokenHash, arg.StartedAt)
 	var i MysteryPlayer
-	err := row.Scan(&i.ID, &i.TokenHash, &i.CreatedAt)
+	err := row.Scan(
+		&i.ID,
+		&i.TokenHash,
+		&i.CreatedAt,
+		&i.StartedAt,
+	)
 	return i, err
 }
 
@@ -96,13 +108,18 @@ func (q *Queries) CreateMysteryScore(ctx context.Context, arg CreateMysteryScore
 }
 
 const getMysteryPlayerByTokenHash = `-- name: GetMysteryPlayerByTokenHash :one
-SELECT id, token_hash, created_at FROM mystery_players WHERE token_hash = $1
+SELECT id, token_hash, created_at, started_at FROM mystery_players WHERE token_hash = $1
 `
 
 func (q *Queries) GetMysteryPlayerByTokenHash(ctx context.Context, tokenHash []byte) (MysteryPlayer, error) {
 	row := q.db.QueryRow(ctx, getMysteryPlayerByTokenHash, tokenHash)
 	var i MysteryPlayer
-	err := row.Scan(&i.ID, &i.TokenHash, &i.CreatedAt)
+	err := row.Scan(
+		&i.ID,
+		&i.TokenHash,
+		&i.CreatedAt,
+		&i.StartedAt,
+	)
 	return i, err
 }
 
@@ -169,9 +186,12 @@ func (q *Queries) ListMysteryGuesses(ctx context.Context, arg ListMysteryGuesses
 }
 
 const listMysteryLeaderboard = `-- name: ListMysteryLeaderboard :many
-SELECT name, guesses, solved_at FROM mystery_scores
-WHERE case_id = $1
-ORDER BY guesses, solved_at, created_at
+SELECT s.name, s.guesses, s.solved_at,
+       greatest(0, extract(epoch FROM s.solved_at - p.started_at))::bigint AS solve_seconds
+FROM mystery_scores s
+JOIN mystery_players p ON p.id = s.player_id
+WHERE s.case_id = $1
+ORDER BY s.guesses, solve_seconds, s.created_at
 LIMIT $2
 `
 
@@ -181,11 +201,13 @@ type ListMysteryLeaderboardParams struct {
 }
 
 type ListMysteryLeaderboardRow struct {
-	Name     string
-	Guesses  int32
-	SolvedAt time.Time
+	Name         string
+	Guesses      int32
+	SolvedAt     time.Time
+	SolveSeconds int64
 }
 
+// Färst anklagelser först, sedan kortast tid från start till lösning.
 func (q *Queries) ListMysteryLeaderboard(ctx context.Context, arg ListMysteryLeaderboardParams) ([]ListMysteryLeaderboardRow, error) {
 	rows, err := q.db.Query(ctx, listMysteryLeaderboard, arg.CaseID, arg.Limit)
 	if err != nil {
@@ -195,7 +217,12 @@ func (q *Queries) ListMysteryLeaderboard(ctx context.Context, arg ListMysteryLea
 	var items []ListMysteryLeaderboardRow
 	for rows.Next() {
 		var i ListMysteryLeaderboardRow
-		if err := rows.Scan(&i.Name, &i.Guesses, &i.SolvedAt); err != nil {
+		if err := rows.Scan(
+			&i.Name,
+			&i.Guesses,
+			&i.SolvedAt,
+			&i.SolveSeconds,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

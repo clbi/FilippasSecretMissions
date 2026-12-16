@@ -204,3 +204,54 @@ func TestCulprit(t *testing.T) {
 		t.Fatalf("%d mördare bland %d misstänkta", n, len(mordgata.Suspects))
 	}
 }
+
+func TestSolveTimeFromStart(t *testing.T) {
+	mux, now := setup(t)
+	c := &client{t: t, mux: mux, ip: "203.0.113.9"}
+
+	// Klockan börjar när telefonen öppnas.
+	rec := c.do("POST", "/api/mordgata/start", nil)
+	st := decode[mordgata.StateDTO](t, rec)
+	if rec.Code != http.StatusOK || st.StartedAt == nil || !st.StartedAt.Equal(*now) || c.cookie == nil {
+		t.Fatalf("start: %d %+v", rec.Code, st)
+	}
+	// Ett andra start-anrop flyttar inte klockan.
+	*now = now.Add(time.Hour)
+	st = decode[mordgata.StateDTO](t, c.do("POST", "/api/mordgata/start", nil))
+	if !st.StartedAt.Equal(now.Add(-time.Hour)) || st.SolveSeconds != nil {
+		t.Fatalf("andra start: %+v", st)
+	}
+
+	c.do("POST", "/api/mordgata/guesses", mordgata.AccuseRequest{SuspectID: "maria"})
+	*now = now.Add(26*time.Hour + 30*time.Minute) // totalt 1 dag 3 tim 30 min
+	res := decode[mordgata.AccuseResponse](t, c.do("POST", "/api/mordgata/guesses", mordgata.AccuseRequest{SuspectID: "sofia"}))
+	want := int64((27*time.Hour + 30*time.Minute).Seconds())
+	if !res.Correct || res.State.SolveSeconds == nil || *res.State.SolveSeconds != want {
+		t.Fatalf("lösningstid: %+v", res.State)
+	}
+
+	lb := decode[mordgata.LeaderboardDTO](t, c.do("POST", "/api/mordgata/score", mordgata.ScoreRequest{Name: "Tidtagaren"}))
+	if len(lb.Entries) != 1 || lb.Entries[0].SolveSeconds != want {
+		t.Fatalf("topplista: %+v", lb)
+	}
+}
+
+func TestEqualGuessesRankedByTime(t *testing.T) {
+	mux, now := setup(t)
+	slow := &client{t: t, mux: mux, ip: "203.0.113.10"}
+	fast := &client{t: t, mux: mux, ip: "203.0.113.11"}
+
+	slow.do("POST", "/api/mordgata/start", nil)
+	*now = now.Add(2 * time.Hour)
+	fast.do("POST", "/api/mordgata/start", nil)
+	*now = now.Add(10 * time.Minute)
+	fast.do("POST", "/api/mordgata/guesses", mordgata.AccuseRequest{SuspectID: "sofia"})
+	fast.do("POST", "/api/mordgata/score", mordgata.ScoreRequest{Name: "Snabb"})
+	slow.do("POST", "/api/mordgata/guesses", mordgata.AccuseRequest{SuspectID: "sofia"})
+	slow.do("POST", "/api/mordgata/score", mordgata.ScoreRequest{Name: "Långsam"})
+
+	lb := decode[mordgata.LeaderboardDTO](t, fast.do("GET", "/api/mordgata/leaderboard", nil))
+	if len(lb.Entries) != 2 || lb.Entries[0].Name != "Snabb" || lb.Entries[0].SolveSeconds != 600 {
+		t.Fatalf("ordning: %+v", lb)
+	}
+}

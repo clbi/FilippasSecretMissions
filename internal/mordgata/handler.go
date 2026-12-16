@@ -77,6 +77,7 @@ func (h *Handler) SetClock(now func() time.Time) {
 // Register kopplar endpoints till mux.
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/mordgata/state", h.getState)
+	mux.HandleFunc("POST /api/mordgata/start", h.sameOrigin(h.start))
 	mux.HandleFunc("POST /api/mordgata/guesses", h.sameOrigin(h.accuse))
 	mux.HandleFunc("POST /api/mordgata/score", h.sameOrigin(h.submitScore))
 	mux.HandleFunc("GET /api/mordgata/leaderboard", h.getLeaderboard)
@@ -99,6 +100,10 @@ type StateDTO struct {
 	Solution []string `json:"solution,omitempty"`
 	// ScoreName är namnet på topplistan, om man skrivit in det.
 	ScoreName *string `json:"scoreName,omitempty"`
+	// StartedAt är när spelaren öppnade telefonen första gången.
+	StartedAt *time.Time `json:"startedAt,omitempty"`
+	// SolveSeconds är tiden från start till rätt anklagelse.
+	SolveSeconds *int64 `json:"solveSeconds,omitempty"`
 }
 
 type AccuseRequest struct {
@@ -115,10 +120,11 @@ type ScoreRequest struct {
 }
 
 type LeaderboardEntryDTO struct {
-	Rank     int       `json:"rank"`
-	Name     string    `json:"name"`
-	Guesses  int       `json:"guesses"`
-	SolvedAt time.Time `json:"solvedAt"`
+	Rank         int       `json:"rank"`
+	Name         string    `json:"name"`
+	Guesses      int       `json:"guesses"`
+	SolvedAt     time.Time `json:"solvedAt"`
+	SolveSeconds int64     `json:"solveSeconds"`
 }
 
 type LeaderboardDTO struct {
@@ -149,6 +155,49 @@ func (h *Handler) getState(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, st)
 }
 
+// start registrerar när spelaren öppnar telefonen första gången (klockan börjar
+// gå). Anrop med en befintlig spelare ändrar ingenting.
+func (h *Handler) start(w http.ResponseWriter, r *http.Request) {
+	p, ok := h.ensurePlayer(w, r)
+	if !ok {
+		return
+	}
+	st, err := h.state(r, p)
+	if err != nil {
+		internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+// ensurePlayer hämtar spelaren från cookien eller skapar en ny. Vid fel har
+// svaret redan skrivits och ok är false.
+func (h *Handler) ensurePlayer(w http.ResponseWriter, r *http.Request) (sqlc.MysteryPlayer, bool) {
+	p, found, err := h.player(r)
+	if err != nil {
+		internalError(w, r, err)
+		return p, false
+	}
+	if found {
+		return p, true
+	}
+	if !h.newPlayers.Allow(auth.ClientIP(r)) {
+		writeError(w, http.StatusTooManyRequests, "För många nya utredare från samma nätverk i dag. Försök i morgon.")
+		return p, false
+	}
+	token := auth.NewToken()
+	p, err = h.q.CreateMysteryPlayer(r.Context(), sqlc.CreateMysteryPlayerParams{
+		TokenHash: auth.HashToken(token),
+		StartedAt: h.now(),
+	})
+	if err != nil {
+		internalError(w, r, err)
+		return p, false
+	}
+	h.setCookie(w, token)
+	return p, true
+}
+
 func (h *Handler) accuse(w http.ResponseWriter, r *http.Request) {
 	var req AccuseRequest
 	if err := decodeJSON(w, r, &req); err != nil {
@@ -160,23 +209,9 @@ func (h *Handler) accuse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	p, ok, err := h.player(r)
-	if err != nil {
-		internalError(w, r, err)
-		return
-	}
+	p, ok := h.ensurePlayer(w, r)
 	if !ok {
-		if !h.newPlayers.Allow(auth.ClientIP(r)) {
-			writeError(w, http.StatusTooManyRequests, "För många nya utredare från samma nätverk i dag. Försök i morgon.")
-			return
-		}
-		token := auth.NewToken()
-		p, err = h.q.CreateMysteryPlayer(r.Context(), auth.HashToken(token))
-		if err != nil {
-			internalError(w, r, err)
-			return
-		}
-		h.setCookie(w, token)
+		return
 	}
 
 	guesses, err := h.q.ListMysteryGuesses(r.Context(), sqlc.ListMysteryGuessesParams{PlayerID: p.ID, CaseID: CaseID})
@@ -206,6 +241,7 @@ func (h *Handler) accuse(w http.ResponseWriter, r *http.Request) {
 		SuspectID: req.SuspectID,
 		GuessDay:  pgtype.Date{Time: today, Valid: true},
 		Correct:   correct,
+		CreatedAt: h.now(),
 	})
 	if isUniqueViolation(err) {
 		// Två anrop samtidigt: det andra stoppas av databasen.
@@ -287,10 +323,11 @@ func (h *Handler) getLeaderboard(w http.ResponseWriter, r *http.Request) {
 	out := LeaderboardDTO{Entries: make([]LeaderboardEntryDTO, 0, len(rows))}
 	for i, row := range rows {
 		out.Entries = append(out.Entries, LeaderboardEntryDTO{
-			Rank:     i + 1,
-			Name:     row.Name,
-			Guesses:  int(row.Guesses),
-			SolvedAt: row.SolvedAt,
+			Rank:         i + 1,
+			Name:         row.Name,
+			Guesses:      int(row.Guesses),
+			SolvedAt:     row.SolvedAt,
+			SolveSeconds: row.SolveSeconds,
 		})
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -322,12 +359,15 @@ func (h *Handler) state(r *http.Request, p sqlc.MysteryPlayer) (StateDTO, error)
 	if err != nil {
 		return StateDTO{}, err
 	}
-	st := StateDTO{Guesses: make([]GuessDTO, 0, len(guesses)), CanGuessToday: true, NextGuessAt: h.now()}
+	started := p.StartedAt
+	st := StateDTO{Guesses: make([]GuessDTO, 0, len(guesses)), CanGuessToday: true, NextGuessAt: h.now(), StartedAt: &started}
 	today := h.today()
 	for _, g := range guesses {
 		st.Guesses = append(st.Guesses, GuessDTO{SuspectID: g.SuspectID, Correct: g.Correct, At: g.CreatedAt})
 		if g.Correct {
 			st.Solved = true
+			secs := int64(max(0, g.CreatedAt.Sub(p.StartedAt).Seconds()))
+			st.SolveSeconds = &secs
 		}
 		if dateOf(g.GuessDay).Equal(today) {
 			st.CanGuessToday = false

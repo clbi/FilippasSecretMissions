@@ -3,6 +3,7 @@ import { ApiError } from '../../api/client'
 import { mysteryApi, type MysteryLeaderboard, type MysteryState } from '../api'
 import { suspects } from '../content/suspects'
 import type { Suspect } from '../content/types'
+import { duration } from '../format'
 import { AppShell, Initials, Tab } from '../ui'
 
 const notesKey = 'fsm.mordgata.anteckningar'
@@ -130,6 +131,7 @@ export default function CaseApp({ onClose }: { onClose: () => void }) {
                 <span className="mg-muted">Anklagelser: {state.guesses.length} av 20.</span>
               </p>
             )}
+            {state?.startedAt && <Elapsed since={state.startedAt} />}
           </div>
           <ul className="mg-suspects">
             {suspects.map((s) => {
@@ -154,6 +156,16 @@ export default function CaseApp({ onClose }: { onClose: () => void }) {
       )}
     </AppShell>
   )
+}
+
+/** Tid sedan spelaren öppnade telefonen, uppdateras varje sekund. */
+function Elapsed({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  return <p className="mg-small mg-muted">⏱ Tid sedan start: {duration((now - new Date(since).getTime()) / 1000)}</p>
 }
 
 function CaseTabs({ tab, setTab }: { tab: string; setTab: (t: 'suspects' | 'top') => void }) {
@@ -273,7 +285,14 @@ function Solved({
       <Initials name={suspect.name} color={suspect.color} size={84} />
       <h3>{suspect.name} är gripen</h3>
       <p className="mg-muted">
-        Du löste fallet på {state.guesses.length} {state.guesses.length === 1 ? 'anklagelse' : 'anklagelser'}.
+        Du löste fallet på {state.guesses.length} {state.guesses.length === 1 ? 'anklagelse' : 'anklagelser'}
+        {state.solveSeconds != null && (
+          <>
+            {' '}
+            och <strong>{duration(state.solveSeconds)}</strong> från start
+          </>
+        )}
+        .
       </p>
       <div className="mg-solution">
         {state.solution?.map((p, i) => (
@@ -328,6 +347,7 @@ function Leaderboard({ initial }: { initial?: MysteryLeaderboard | null }) {
               <span className="mg-row__main">
                 <strong>{e.name}</strong>
                 <small className="mg-muted">
+                  ⏱ {duration(e.solveSeconds)} ·{' '}
                   {new Date(e.solvedAt).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}
                 </small>
               </span>

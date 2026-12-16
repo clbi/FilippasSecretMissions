@@ -45,3 +45,11 @@ test('mördaren och lösningen står inte i frontenden', async () => {
     expect(src as string, path).not.toMatch(/båtshake och|är mördaren|culprit/i)
   }
 })
+
+test('lösningstiden skrivs läsbart', async () => {
+  const { duration } = await import('./format')
+  expect(duration(9)).toBe('9 s')
+  expect(duration(249)).toBe('4 min 9 s')
+  expect(duration(3 * 3600 + 12 * 60)).toBe('3 tim 12 min')
+  expect(duration(2 * 86400 + 3 * 3600 + 59)).toBe('2 d 3 tim')
+})

@@ -473,6 +473,19 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MysteryState' }
+  /api/mordgata/start:
+    post:
+      tags: [mordgåta]
+      summary: Starta klockan när telefonen öppnas första gången
+      description: Skapar en anonym spelare och sätter cookien fsm_mordgata om den saknas. Ändrar inget för en befintlig spelare.
+      operationId: startMystery
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MysteryState' }
+        '429': { $ref: '#/components/responses/Error' }
   /api/mordgata/guesses:
     post:
       tags: [mordgåta]
@@ -515,7 +528,7 @@ paths:
   /api/mordgata/leaderboard:
     get:
       tags: [mordgåta]
-      summary: Topplistan, färst anklagelser först
+      summary: Topplistan, färst anklagelser först, sedan kortast tid
       operationId: getMysteryLeaderboard
       responses:
         '200':
@@ -855,6 +868,8 @@ components:
         nextGuessAt: { type: string, format: date-time }
         solution: { type: array, items: { type: string }, description: Bara när gåtan är löst }
         scoreName: { type: string, description: Namnet på topplistan, om det är inskrivet }
+        startedAt: { type: string, format: date-time, description: När telefonen öppnades första gången }
+        solveSeconds: { type: integer, format: int64, description: Sekunder från start till rätt anklagelse }
     MysteryAccuseRequest:
       type: object
       required: [suspectId]
@@ -873,12 +888,13 @@ components:
         name: { type: string, minLength: 1, maxLength: 24 }
     MysteryLeaderboardEntry:
       type: object
-      required: [rank, name, guesses, solvedAt]
+      required: [rank, name, guesses, solvedAt, solveSeconds]
       properties:
         rank: { type: integer }
         name: { type: string }
         guesses: { type: integer }
         solvedAt: { type: string, format: date-time }
+        solveSeconds: { type: integer, format: int64, description: Sekunder från start till lösning }
     MysteryLeaderboard:
       type: object
       required: [entries]
