@@ -1,0 +1,17 @@
+# /etc/fsm/oci.conf on the Proxmox host. Read by fsm-oci.sh.
+CTID=231
+CT_HOSTNAME=fsm
+IMAGE=ghcr.io/clbi/filippassecretmissions:latest
+TEMPLATE_STORAGE=local
+ROOTFS_STORAGE=local-lvm
+ROOTFS_SIZE_GB=1
+CORES=1
+MEMORY_MB=256
+BRIDGE=vmbr0
+HWADDR=BC:24:11:F5:A0:01
+IP=192.168.200.11/24
+GATEWAY=192.168.200.1
+STARTUP=order=2,up=10
+DB_CTID=232
+DB_SNAPSHOTS_KEEP=5
+ENV_FILE=/etc/fsm/fsm.env
