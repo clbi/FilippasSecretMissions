@@ -5,9 +5,6 @@ INSERT INTO players (game_id, name, avatar, pin_hash, token_hash, is_host)
 VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
 
--- name: CountPlayers :one
-SELECT count(*) FROM players WHERE game_id = $1;
-
 -- name: GetPlayerByName :one
 SELECT * FROM players WHERE game_id = $1 AND lower(name) = lower(sqlc.arg(name)::text);
 

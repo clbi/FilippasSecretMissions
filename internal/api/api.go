@@ -21,6 +21,7 @@ import (
 
 	"github.com/clbi/FilippasSecretMissions/internal/config"
 	"github.com/clbi/FilippasSecretMissions/internal/db/sqlc"
+	"github.com/clbi/FilippasSecretMissions/internal/missions"
 	"github.com/clbi/FilippasSecretMissions/internal/sse"
 )
 
@@ -62,5 +63,6 @@ func New(pool *pgxpool.Pool, cfg config.Config) *API {
 		Cfg:    cfg,
 		Events: sse.NewHub(),
 		Now:    time.Now,
+		OnJoin: missions.AssignOnJoin,
 	}
 }

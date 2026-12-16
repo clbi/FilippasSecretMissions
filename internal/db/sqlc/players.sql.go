@@ -11,17 +11,6 @@ import (
 	"github.com/google/uuid"
 )
 
-const countPlayers = `-- name: CountPlayers :one
-SELECT count(*) FROM players WHERE game_id = $1
-`
-
-func (q *Queries) CountPlayers(ctx context.Context, gameID uuid.UUID) (int64, error) {
-	row := q.db.QueryRow(ctx, countPlayers, gameID)
-	var count int64
-	err := row.Scan(&count)
-	return count, err
-}
-
 const createPlayer = `-- name: CreatePlayer :one
 
 INSERT INTO players (game_id, name, avatar, pin_hash, token_hash, is_host)

@@ -76,7 +76,19 @@ func (a *API) withGame(h http.HandlerFunc) http.Handler {
 			internalError(w, r, err)
 			return
 		}
-		h(w, r.WithContext(WithGame(r.Context(), g)))
+		ctx := WithGame(r.Context(), g)
+		// Inloggad deltagare läggs i context om cookien finns (valfritt), så att
+		// t.ex. /stats kan visa egna siffror. withPlayer kräver den.
+		if c, err := r.Cookie(auth.CookieName(g.Code)); err == nil && c.Value != "" {
+			p, err := a.Q.GetPlayerByTokenHash(ctx, auth.HashToken(c.Value))
+			if err == nil && p.GameID == g.ID {
+				ctx = WithPlayer(ctx, p)
+			} else if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+				internalError(w, r, err)
+				return
+			}
+		}
+		h(w, r.WithContext(ctx))
 	})
 }
 
@@ -84,21 +96,15 @@ func (a *API) withGame(h http.HandlerFunc) http.Handler {
 func (a *API) withPlayer(h http.HandlerFunc) http.Handler {
 	return a.withGame(func(w http.ResponseWriter, r *http.Request) {
 		g, _ := GameFrom(r.Context())
-		c, err := r.Cookie(auth.CookieName(g.Code))
-		if err != nil || c.Value == "" {
+		if _, ok := PlayerFrom(r.Context()); ok {
+			h(w, r)
+			return
+		}
+		if c, err := r.Cookie(auth.CookieName(g.Code)); err != nil || c.Value == "" {
 			writeError(w, http.StatusUnauthorized, "Du är inte med i det här spelet än.")
 			return
 		}
-		p, err := a.Q.GetPlayerByTokenHash(r.Context(), auth.HashToken(c.Value))
-		if errors.Is(err, pgx.ErrNoRows) || (err == nil && p.GameID != g.ID) {
-			writeError(w, http.StatusUnauthorized, "Du är inte inloggad. Logga in med ditt namn och din PIN.")
-			return
-		}
-		if err != nil {
-			internalError(w, r, err)
-			return
-		}
-		h(w, r.WithContext(WithPlayer(r.Context(), p)))
+		writeError(w, http.StatusUnauthorized, "Du är inte inloggad. Logga in med ditt namn och din PIN.")
 	})
 }
 
