@@ -23,6 +23,7 @@ tags:
   - name: spelledare
   - name: avslöjande
   - name: mordgåta
+  - name: master
 
 paths:
   /api/games:
@@ -523,6 +524,60 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MysteryLeaderboard' }
 
+  /api/master/login:
+    post:
+      tags: [master]
+      summary: Logga in på /master (administratören)
+      description: Sätter cookien fsm_master (HttpOnly, SameSite=Strict, Path=/api/master) i 12 timmar. Fem misslyckade försök per IP spärrar i en kvart.
+      operationId: masterLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MasterLoginRequest' }
+      responses:
+        '200':
+          description: Inloggad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasterMe' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/master/logout:
+    post:
+      tags: [master]
+      summary: Logga ut från /master
+      operationId: masterLogout
+      responses:
+        '204': { description: Utloggad }
+  /api/master/me:
+    get:
+      tags: [master]
+      summary: Vem är inloggad på /master
+      operationId: getMasterMe
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasterMe' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/master/dashboard:
+    get:
+      tags: [master]
+      summary: Statistik över hela appen
+      description: Bara siffror. Uppdragstext visas bara för spel som nått avslöjandet; gissningstext, PIN, tokens och nycklar skickas aldrig.
+      operationId: getMasterDashboard
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasterDashboard' }
+        '401': { $ref: '#/components/responses/Error' }
+
 components:
   securitySchemes:
     hostKey:
@@ -829,3 +884,117 @@ components:
       required: [entries]
       properties:
         entries: { type: array, items: { $ref: '#/components/schemas/MysteryLeaderboardEntry' } }
+
+    MasterLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    MasterMe:
+      type: object
+      required: [email, expiresAt]
+      properties:
+        email: { type: string }
+        expiresAt: { type: string, format: date-time }
+    MasterCount:
+      type: object
+      required: [key, count]
+      properties:
+        key: { type: string }
+        count: { type: integer }
+    MasterTotals:
+      type: object
+      required: [games, gamesByPhase, gamesLast7Days, players, playersLast7Days, avgPlayersPerGame, assignments, assignmentsSeen, bankMissions, customMissions, excludedMissions, missionLogs, guesses, guessesJudged, guessesCorrect]
+      properties:
+        games: { type: integer }
+        gamesByPhase:
+          type: object
+          additionalProperties: { type: integer }
+        gamesLast7Days: { type: integer }
+        players: { type: integer }
+        playersLast7Days: { type: integer }
+        avgPlayersPerGame: { type: number }
+        assignments: { type: integer }
+        assignmentsSeen: { type: integer }
+        bankMissions: { type: integer }
+        customMissions: { type: integer }
+        excludedMissions: { type: integer }
+        missionLogs: { type: integer }
+        guesses: { type: integer }
+        guessesJudged: { type: integer }
+        guessesCorrect: { type: integer }
+    MasterDay:
+      type: object
+      required: [day, games, players, guesses, mysteryGuesses]
+      properties:
+        day: { type: string, format: date }
+        games: { type: integer }
+        players: { type: integer }
+        guesses: { type: integer }
+        mysteryGuesses: { type: integer }
+    MasterGameSize:
+      type: object
+      required: [players, games]
+      properties:
+        players: { type: integer }
+        games: { type: integer }
+    MasterCategoryCount:
+      type: object
+      required: [level, category, count]
+      properties:
+        level: { $ref: '#/components/schemas/Level' }
+        category: { $ref: '#/components/schemas/Category' }
+        count: { type: integer }
+    MasterGameSummary:
+      type: object
+      required: [name, phase, difficulty, theme, createdAt, startsAt, endsAt, phaseChangedAt, players, missionsSeen, logs, guesses, guessesCorrect]
+      properties:
+        name: { type: string }
+        phase: { $ref: '#/components/schemas/Phase' }
+        difficulty: { $ref: '#/components/schemas/Level' }
+        theme: { type: string }
+        createdAt: { type: string, format: date-time }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        phaseChangedAt: { type: string, format: date-time }
+        players: { type: integer }
+        missionsSeen: { type: integer }
+        logs: { type: integer }
+        guesses: { type: integer }
+        guessesCorrect: { type: integer }
+    MasterTopMission:
+      type: object
+      required: [text, level, category, times, timesGuessed]
+      properties:
+        text: { type: string }
+        level: { $ref: '#/components/schemas/Level' }
+        category: { $ref: '#/components/schemas/Category' }
+        times: { type: integer }
+        timesGuessed: { type: integer }
+    MasterMystery:
+      type: object
+      required: [players, investigators, guesses, solved, onLeaderboard, avgGuessesToSolve, suspects, leaderboard]
+      properties:
+        players: { type: integer }
+        investigators: { type: integer }
+        guesses: { type: integer }
+        solved: { type: integer }
+        onLeaderboard: { type: integer }
+        avgGuessesToSolve: { type: number }
+        suspects: { type: array, items: { $ref: '#/components/schemas/MasterCount' } }
+        leaderboard: { type: array, items: { $ref: '#/components/schemas/MysteryLeaderboardEntry' } }
+    MasterDashboard:
+      type: object
+      required: [generatedAt, totals, activity, gamesByDifficulty, gamesByTheme, gameSizes, assignmentsByCategory, recentGames, topMissions, mystery]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        totals: { $ref: '#/components/schemas/MasterTotals' }
+        activity: { type: array, items: { $ref: '#/components/schemas/MasterDay' } }
+        gamesByDifficulty: { type: array, items: { $ref: '#/components/schemas/MasterCount' } }
+        gamesByTheme: { type: array, items: { $ref: '#/components/schemas/MasterCount' } }
+        gameSizes: { type: array, items: { $ref: '#/components/schemas/MasterGameSize' } }
+        assignmentsByCategory: { type: array, items: { $ref: '#/components/schemas/MasterCategoryCount' } }
+        recentGames: { type: array, items: { $ref: '#/components/schemas/MasterGameSummary' } }
+        topMissions: { type: array, items: { $ref: '#/components/schemas/MasterTopMission' } }
+        mystery: { $ref: '#/components/schemas/MasterMystery' }

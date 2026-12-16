@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/clbi/FilippasSecretMissions/internal/api"
+	"github.com/clbi/FilippasSecretMissions/internal/master"
 	"github.com/clbi/FilippasSecretMissions/internal/mordgata"
 	"github.com/clbi/FilippasSecretMissions/web"
 )
@@ -23,6 +24,12 @@ func New(a *api.API, health http.HandlerFunc) http.Handler {
 	mux := http.NewServeMux()
 	a.Register(mux)
 	mordgata.New(a.DB, a.Cfg.BaseURL, a.Cfg.SecureCookies).Register(mux)
+	master.New(a.DB, master.Config{
+		Email:         a.Cfg.MasterEmail,
+		PasswordHash:  a.Cfg.MasterPasswordHash,
+		BaseURL:       a.Cfg.BaseURL,
+		SecureCookies: a.Cfg.SecureCookies,
+	}).Register(mux)
 	mux.HandleFunc("GET /healthz", health)
 	mux.Handle("/", spa())
 	return securityHeaders(mux)

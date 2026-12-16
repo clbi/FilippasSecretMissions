@@ -31,3 +31,6 @@ G och H bygger mot API-kontraktet och kan börja direkt (mocka `api()` i tester)
 
 **K. Mordgåtan (dödskallen, fristående)**
 Äger `internal/mordgata/`, `internal/db/queries/mordgata.sql`, `migrations/00002_mordgata.sql` och `web/src/mordgata/`. Egna tabeller (`mystery_*`), egna endpoints under `/api/mordgata/` och egen cookie `fsm_mordgata`. Rör inte Secret Missions-spelen. Innehållet (storyn) finns i `web/src/mordgata/content/`; facit och vem som är mördaren finns bara i `internal/mordgata/case.go`.
+
+**L. /master (administratörens dashboard)**
+Äger `internal/master/`, `internal/db/queries/master.sql`, `migrations/00003_master.sql` och `web/src/pages/master/`. Egen cookie `fsm_master` (Path=/api/master, SameSite=Strict), egna sessioner i `master_sessions`, endpoints under `/api/master/`. Inloggningen är `FSM_MASTER_EMAIL` + argon2id-hash i `FSM_MASTER_PASSWORD_HASH` (standardvärden i `internal/config`). Lösenordet i klartext finns aldrig i repot; byt genom att sätta en ny hash i miljön. Statistiken räknar bara och visar uppdragstext enbart för spel som nått `reveal`.
