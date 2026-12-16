@@ -1,12 +1,128 @@
-/* Grundstil. Ström C (design) ersätter med det riktiga rymd- och jultemat. */
+/* Grundstil för hela appen. Variablerna finns i tokens.css. */
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font);
   font-size: 18px;
-  background: #0b1033;
-  color: #f4f6ff;
+  line-height: 1.45;
+  background: var(--bg-deep);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
+
 body {
   margin: 0;
   min-height: 100dvh;
+  background: var(--sky);
+  background-attachment: fixed;
+}
+
+/* Stjärnhimmel: två lager prickar som sakta glider */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(1.5px 1.5px at 20px 30px, var(--star), transparent),
+    radial-gradient(1px 1px at 80px 120px, var(--star), transparent),
+    radial-gradient(2px 2px at 160px 60px, var(--star), transparent),
+    radial-gradient(1px 1px at 220px 180px, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 300px 90px, var(--star), transparent);
+  background-size: 320px 220px;
+  opacity: 0.7;
+}
+body::after {
+  bottom: -340px; /* lagret glider uppåt 340 px, så det får vara så mycket längre */
+  background-size: 470px 340px;
+  background-position: 100px 50px;
+  opacity: 0.4;
+  animation: fsm-drift 120s linear infinite;
+}
+[data-theme='christmas'] body::before,
+[data-theme='christmas'] body::after {
+  opacity: 0.35;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  margin: 0 0 var(--space-3);
+}
+h1 {
+  font-size: var(--text-2xl);
+}
+h2 {
+  font-size: var(--text-xl);
+}
+h3 {
+  font-size: var(--text-lg);
+}
+p {
+  margin: 0 0 var(--space-3);
+}
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--warning);
+  outline-offset: 3px;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+@keyframes fsm-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-340px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Endast för skärmläsare */
+.fsm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
