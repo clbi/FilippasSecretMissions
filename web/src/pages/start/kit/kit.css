@@ -1,0 +1,99 @@
+/* Enkla byggstenar för sidorna i ström G tills designsystemet (ström C) finns.
+   Klassnamnen börjar med g- så att de inte krockar med designsystemet. */
+.g-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.g-page h1 { font-size: 1.8rem; margin: 8px 0 0; text-align: center; }
+.g-page h2 { font-size: 1.25rem; margin: 0; }
+.g-lead { text-align: center; margin: 0; opacity: 0.85; }
+.g-card {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.g-btn {
+  min-height: 56px;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  background: #ffcf33;
+  color: #1a1440;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.g-btn:disabled { opacity: 0.5; cursor: default; }
+.g-btn.secondary { background: rgba(255, 255, 255, 0.14); color: inherit; }
+.g-btn.danger { background: #ff5d6c; color: #1a1440; }
+.g-btn.small { min-height: 44px; font-size: 1rem; width: auto; }
+.g-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.g-row > * { flex: 1 1 0; }
+.g-field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.g-field small { font-weight: 400; opacity: 0.75; }
+.g-input, .g-select, .g-textarea {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.g-textarea { min-height: 80px; resize: vertical; }
+.g-input:focus, .g-select:focus, .g-textarea:focus, .g-btn:focus-visible, .g-choice:focus-visible {
+  outline: 3px solid #7fd8ff;
+  outline-offset: 2px;
+}
+.g-code-input { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font-size: 1.6rem; font-weight: 800; }
+.g-pin-input { letter-spacing: 0.6em; text-align: center; font-size: 1.6rem; font-weight: 800; }
+.g-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-choice {
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+.g-choice[aria-pressed='true'] { border-color: #ffcf33; background: rgba(255, 207, 51, 0.18); }
+.g-error { background: rgba(255, 93, 108, 0.2); border: 2px solid #ff5d6c; border-radius: 14px; padding: 10px 14px; margin: 0; }
+.g-note { background: rgba(127, 216, 255, 0.14); border-radius: 14px; padding: 10px 14px; margin: 0; }
+.g-big-code { font-size: 2.4rem; font-weight: 900; letter-spacing: 0.25em; text-align: center; margin: 0; }
+.g-players { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.g-player { display: flex; align-items: center; gap: 12px; font-size: 1.1rem; }
+.g-player .g-meta { margin-left: auto; font-size: 0.9rem; opacity: 0.8; text-align: right; }
+.g-stat { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.g-stat strong { font-size: 2rem; }
+.g-progress { height: 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.g-progress > div { height: 100%; background: #6ee7a8; }
+.g-mission { font-size: 1.4rem; font-weight: 700; text-align: center; margin: 0; }
+.g-reveal-btn { min-height: 140px; font-size: 1.4rem; }
+.g-muted { opacity: 0.75; margin: 0; }
+.g-qr { background: #fff; border-radius: 16px; padding: 12px; align-self: center; line-height: 0; }
+.g-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.g-list li { display: flex; gap: 10px; align-items: center; }
+.g-list li span { flex: 1; }
+.g-center { text-align: center; }
