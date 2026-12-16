@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError, hostKey } from '../../api/client'
 import { routes } from '../../App'
+import { Avatar, Badge, Button, buttonClass, Card, Notice, ProgressBar, Screen, Spinner } from '../../components'
 import {
-  Avatar,
+  categoryIcon,
+  categoryText,
   formatTime,
   phaseText,
   useGameEvents,
@@ -12,8 +14,6 @@ import {
   type JudgingTarget,
 } from '../reveal/common/shared'
 import '../reveal/common/h.css'
-
-const categoryText = { say: '💬 Säga något', do: '🤸 Göra något' } as const
 
 export default function JudgePage() {
   const { code = '' } = useParams()
@@ -90,35 +90,33 @@ export default function JudgePage() {
     }
   }
 
+  const back = (
+    <Link to={routes.host(code)} className={buttonClass({ variant: 'ghost' })}>
+      ← Spelledarvyn
+    </Link>
+  )
+
   if (error) {
     return (
-      <main className="h-page h-center">
-        <h1>⚖️ Bedöm gissningar</h1>
-        <p className="h-error">{error.message}</p>
+      <Screen kicker="Spelledare" title="⚖️ Bedöm gissningar">
+        <Notice tone="danger">{error.message}</Notice>
         {error.status === 401 && (
-          <p>Öppna spelledarlänken du fick när du skapade spelet, så kommer du rätt.</p>
+          <Notice>Öppna spelledarlänken du fick när du skapade spelet, så kommer du rätt.</Notice>
         )}
-      </main>
+      </Screen>
     )
   }
-  if (!view) return <main className="h-page h-center">Laddar…</main>
+  if (!view) return <Spinner />
 
   const phase = view.game.phase
   if (phase !== 'judging') {
     return (
-      <main className="h-page h-center">
-        <p>
-          <Link to={routes.host(code)} className="h-muted">
-            ← Spelledarvyn
-          </Link>
-        </p>
-        <h1>⚖️ Bedöm gissningar</h1>
-        <p className="h-lead">{phaseText[phase]}</p>
+      <Screen kicker="Spelledare" title="⚖️ Bedöm gissningar" aside={back}>
+        <Notice icon="⏳">{phaseText[phase]}</Notice>
         {phase === 'active' && (
-          <div className="h-card">
-            <p>
-              Gissningen är fortfarande öppen. Den stängs vid slutdatum, eller när alla har gissat på
-              alla. Vill du stänga den nu?
+          <Card title="Gissningen är fortfarande öppen" icon="🕵️">
+            <p style={{ marginTop: 0 }}>
+              Den stängs vid slutdatum, eller när alla har gissat på alla. Vill du stänga den nu?
             </p>
             {confirmClose ? (
               <>
@@ -126,35 +124,31 @@ export default function JudgePage() {
                   <strong>Säker?</strong> Ingen kan gissa mer efter det.
                 </p>
                 <div className="h-actions">
-                  <button className="h-btn secondary" onClick={() => setConfirmClose(false)}>
+                  <Button variant="secondary" onClick={() => setConfirmClose(false)}>
                     Nej, vänta
-                  </button>
-                  <button
-                    className="h-btn bad"
-                    disabled={busy}
-                    onClick={() => post('close-guessing', load)}
-                  >
-                    🔒 Ja, stäng
-                  </button>
+                  </Button>
+                  <Button variant="danger" icon="🔒" disabled={busy} onClick={() => post('close-guessing', load)}>
+                    Ja, stäng
+                  </Button>
                 </div>
               </>
             ) : (
-              <button className="h-btn bad wide" onClick={() => setConfirmClose(true)}>
-                🔒 Stäng gissningen nu
-              </button>
+              <Button variant="danger" block icon="🔒" onClick={() => setConfirmClose(true)}>
+                Stäng gissningen nu
+              </Button>
             )}
-          </div>
+          </Card>
         )}
         {(phase === 'reveal' || phase === 'finished') && (
-          <Link className="h-btn" to={routes.reveal(code)}>
+          <Link className={buttonClass({ block: true, large: true })} to={routes.reveal(code)}>
             🎉 Till avslöjandet
           </Link>
         )}
-        {actionError && <p className="h-error">{actionError}</p>}
-      </main>
+        {actionError && <Notice tone="danger">{actionError}</Notice>}
+      </Screen>
     )
   }
-  if (!targets) return <main className="h-page h-center">Laddar…</main>
+  if (!targets) return <Spinner />
 
   const allGuesses = targets.flatMap((t) => t.guesses)
   const judged = allGuesses.filter((g) => g.correct !== null && g.correct !== undefined).length
@@ -163,120 +157,110 @@ export default function JudgePage() {
   const target = targets[Math.min(index, targets.length - 1)]
 
   return (
-    <main className="h-page">
-      <p>
-        <Link to={routes.host(code)} className="h-muted">
-          ← Spelledarvyn
-        </Link>
-      </p>
-      <h1>⚖️ Bedöm gissningar</h1>
-      <p className="h-lead">
+    <Screen kicker="Spelledare" title="⚖️ Bedöm gissningar" aside={back}>
+      <p className="h-muted" style={{ margin: 0 }}>
         Läs uppdraget och tryck Rätt om gissningen betyder ungefär samma sak. Det behöver inte vara
         exakt samma ord.
       </p>
-      <p className="h-muted h-center">
-        {judged} av {allGuesses.length} gissningar bedömda
-      </p>
-      <div className="h-progress" aria-hidden="true">
-        <div style={{ width: `${allGuesses.length ? (judged / allGuesses.length) * 100 : 100}%` }} />
-      </div>
+      <ProgressBar value={judged} max={allGuesses.length} label="Bedömda gissningar" />
 
       {atSummary || !target ? (
-        <section className="h-card h-center">
-          {allJudged ? (
-            <>
+        allJudged ? (
+          <Card glow>
+            <div className="h-center">
               <p style={{ fontSize: '2.5rem', margin: 0 }}>🎉</p>
               <h2>Allt är bedömt!</h2>
               <p>Nu kan ni samlas runt en surfplatta eller dator och börja avslöjandet.</p>
-              <button
-                className="h-btn wide"
+              <Button
+                block
+                large
+                icon="🥁"
                 disabled={busy}
                 onClick={() => post('reveal/start', () => navigate(routes.reveal(code)))}
               >
-                🥁 Börja avslöjandet
-              </button>
-            </>
-          ) : (
-            <>
-              <h2>Nästan klart</h2>
-              <p>{allGuesses.length - judged} gissningar är inte bedömda än.</p>
-              <button
-                className="h-btn wide"
-                onClick={() =>
-                  setIndex(Math.max(0, targets.findIndex((t) => t.guesses.some((g) => g.correct == null))))
-                }
-              >
-                👉 Visa nästa obedömda
-              </button>
-            </>
-          )}
-        </section>
-      ) : (
-        <section className="h-card" aria-label={`Bedöm ${target.target.name}`}>
-          <p className="h-muted">
-            Deltagare {index + 1} av {targets.length}
-          </p>
-          <div className="h-row">
-            <Avatar player={target.target} size={60} />
-            <div className="h-name">{target.target.name} hade uppdraget:</div>
-          </div>
-          <div className="h-mission">{target.mission.text}</div>
-          <span className="h-tag">{categoryText[target.mission.category]}</span>
-
-          {target.guesses.length === 0 && (
-            <p className="h-center">Ingen gissade på {target.target.name}. 🤫</p>
-          )}
-          {target.guesses.map((g) => (
-            <div
-              key={g.id}
-              className={`h-guess ${g.correct === true ? 'correct' : g.correct === false ? 'wrong' : ''}`}
+                Börja avslöjandet
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <Card title="Nästan klart" icon="⏳">
+            <p>{allGuesses.length - judged} gissningar är inte bedömda än.</p>
+            <Button
+              block
+              icon="👉"
+              onClick={() =>
+                setIndex(Math.max(0, targets.findIndex((t) => t.guesses.some((g) => g.correct == null))))
+              }
             >
-              <div className="h-row">
-                <Avatar player={g.guesser} size={36} />
-                <div>
-                  <strong>{g.guesser.name}</strong> gissade{' '}
-                  <span className="h-muted">{formatTime(g.createdAt)}</span>
+              Visa nästa obedömda
+            </Button>
+          </Card>
+        )
+      ) : (
+        <div role="region" aria-label={`Bedöm ${target.target.name}`}>
+          <Card>
+            <p className="h-muted" style={{ marginTop: 0 }}>
+              Deltagare {index + 1} av {targets.length}
+            </p>
+            <div className="h-row">
+              <Avatar avatar={target.target.avatar} size={52} />
+              <div className="h-name">{target.target.name} hade uppdraget:</div>
+            </div>
+            <div className="h-mission">{target.mission.text}</div>
+            <Badge icon={categoryIcon[target.mission.category]}>{categoryText[target.mission.category]}</Badge>
+
+            {target.guesses.length === 0 && (
+              <p className="h-center">Ingen gissade på {target.target.name}. 🤫</p>
+            )}
+            {target.guesses.map((g) => (
+              <div
+                key={g.id}
+                className={`h-guess ${g.correct === true ? 'correct' : g.correct === false ? 'wrong' : ''}`}
+              >
+                <div className="h-row">
+                  <Avatar avatar={g.guesser.avatar} size={30} />
+                  <div>
+                    <strong>{g.guesser.name}</strong> gissade{' '}
+                    <span className="h-muted">{formatTime(g.createdAt)}</span>
+                  </div>
+                </div>
+                <div className="h-guess-text">”{g.text}”</div>
+                <div className="h-actions" role="group" aria-label={`Bedöm ${g.guesser.name}s gissning`}>
+                  <Button
+                    variant={g.correct === true ? 'primary' : 'secondary'}
+                    aria-pressed={g.correct === true}
+                    icon="✅"
+                    onClick={() => judge(g.id, true)}
+                  >
+                    Rätt
+                  </Button>
+                  <Button
+                    variant={g.correct === false ? 'danger' : 'secondary'}
+                    aria-pressed={g.correct === false}
+                    icon="❌"
+                    onClick={() => judge(g.id, false)}
+                  >
+                    Fel
+                  </Button>
                 </div>
               </div>
-              <div className="h-guess-text">”{g.text}”</div>
-              <div className="h-actions" role="group" aria-label={`Bedöm ${g.guesser.name}s gissning`}>
-                <button
-                  className={`h-btn ${g.correct === true ? 'good' : 'secondary'}`}
-                  aria-pressed={g.correct === true}
-                  onClick={() => judge(g.id, true)}
-                >
-                  ✅ Rätt
-                </button>
-                <button
-                  className={`h-btn ${g.correct === false ? 'bad' : 'secondary'}`}
-                  aria-pressed={g.correct === false}
-                  onClick={() => judge(g.id, false)}
-                >
-                  ❌ Fel
-                </button>
-              </div>
-            </div>
-          ))}
+            ))}
 
-          <div className="h-actions" style={{ marginTop: 18 }}>
-            <button
-              className="h-btn secondary"
-              disabled={index === 0}
-              onClick={() => setIndex((i) => i - 1)}
-            >
-              ← Förra
-            </button>
-            <button
-              className="h-btn"
-              disabled={target.guesses.some((g) => g.correct == null)}
-              onClick={() => setIndex((i) => i + 1)}
-            >
-              {index + 1 < targets.length ? 'Nästa →' : 'Klar →'}
-            </button>
-          </div>
-        </section>
+            <div className="h-actions" style={{ marginTop: 18 }}>
+              <Button variant="secondary" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
+                ← Förra
+              </Button>
+              <Button
+                disabled={target.guesses.some((g) => g.correct == null)}
+                onClick={() => setIndex((i) => i + 1)}
+              >
+                {index + 1 < targets.length ? 'Nästa →' : 'Klar →'}
+              </Button>
+            </div>
+          </Card>
+        </div>
       )}
-      {actionError && <p className="h-error h-center">{actionError}</p>}
-    </main>
+      {actionError && <Notice tone="danger">{actionError}</Notice>}
+    </Screen>
   )
 }

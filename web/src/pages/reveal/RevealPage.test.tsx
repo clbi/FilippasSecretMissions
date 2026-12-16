@@ -65,8 +65,8 @@ test('visar uppdrag, gissningar i tidsordning med poäng, och loggen', async () 
   expect(card).toHaveTextContent('2 av 2 gissade rätt')
   const text = card.textContent!
   expect(text.indexOf('Bo')).toBeLessThan(text.indexOf('Cleo'))
-  expect(card).toHaveTextContent('🥇 Först rätt +3')
-  expect(card).toHaveTextContent('🥈 Tvåa +2')
+  expect(card).toHaveTextContent('🥇Först rätt +3')
+  expect(card).toHaveTextContent('🥈Tvåa +2')
   expect(card).toHaveTextContent('Vid frukosten')
   expect(card).toHaveTextContent('Gjorde det 1 gång!')
   // Ingen spelledarnyckel: ingen knapp
@@ -110,7 +110,7 @@ test('topplistan sorteras på poäng och sedan tidigaste rätta gissning', async
   })
   renderAt('/spel/RYMD7K/avslojande', '/spel/:code/avslojande', <RevealPage />)
   expect(await screen.findByRole('heading', { name: '🏆 Cleo vinner!' })).toBeInTheDocument()
-  const rows = within(screen.getByRole('list')).getAllByRole('listitem')
+  const rows = within(screen.getByRole('list', { name: 'Topplista' })).getAllByRole('listitem')
   expect(rows.map((r) => r.textContent?.match(/(Alva|Bo|Cleo)/)?.[1])).toEqual(['Cleo', 'Bo', 'Alva'])
 
   await act(async () => fireEvent.click(screen.getByRole('button', { name: /Se allas uppdrag/ })))
