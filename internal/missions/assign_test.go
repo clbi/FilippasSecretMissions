@@ -255,3 +255,60 @@ func TestEnsureAssignedGivesLatePlayerAMission(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestAssignOnJoin(t *testing.T) {
+	ctx := context.Background()
+	f := newFixture(t, "easy")
+	f.bank(t, "easy", 4)
+	f.player(t, "A", false)
+	f.player(t, "B", false)
+	f.player(t, "C", false)
+
+	join := func(name string) uuid.UUID {
+		t.Helper()
+		tx, err := f.pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		var id uuid.UUID
+		if err := tx.QueryRow(ctx, `INSERT INTO players (game_id, name, pin_hash, token_hash) VALUES ($1, $2, 'x', $3) RETURNING id`,
+			f.game, name, randBytes()).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		g, err := sqlc.New(tx).LockGame(ctx, f.game)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := missions.AssignOnJoin(ctx, tx, g, sqlc.Player{ID: id}); err != nil {
+			t.Fatal(err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+
+	// Lobby: inget delas ut.
+	d := join("D")
+	if n := len(f.assignments(t)); n != 0 {
+		t.Fatalf("lobby: %d utdelningar", n)
+	}
+	if err := missions.Start(ctx, f.pool, f.game, 3); err != nil {
+		t.Fatal(err)
+	}
+	if f.assignments(t)[d] == "" {
+		t.Fatal("D saknar uppdrag efter start")
+	}
+	// Banken (4) är slut: E går med ändå, utan uppdrag.
+	e := join("E")
+	if _, ok := f.assignments(t)[e]; ok {
+		t.Fatal("E fick ett uppdrag trots tom bank")
+	}
+	f.custom(t, "egen-1")
+	// Nästa som går med väcker utdelningen; den som väntat längst går först.
+	join("G")
+	if got := f.assignments(t)[e]; got != "egen-1" {
+		t.Fatalf("E fick %q, vill ha egen-1", got)
+	}
+}

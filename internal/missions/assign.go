@@ -14,6 +14,7 @@ import (
 	"math/big"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/clbi/FilippasSecretMissions/internal/db/sqlc"
@@ -86,6 +87,25 @@ func EnsureAssigned(ctx context.Context, pool *pgxpool.Pool, gameID uuid.UUID) e
 		}
 		return assignMissing(ctx, q, g)
 	})
+}
+
+// AssignOnJoin passar som api.API.OnJoin och körs i samma transaktion som en
+// ny deltagare skapas. Är spelet aktivt får den sena deltagaren ett uppdrag
+// direkt. Är banken slut går deltagaren ändå med, men utan uppdrag
+// (GET /me/mission svarar då 409).
+func AssignOnJoin(ctx context.Context, tx pgx.Tx, g sqlc.Game, _ sqlc.Player) error {
+	q := sqlc.New(tx)
+	locked, err := q.LockGame(ctx, g.ID)
+	if err != nil {
+		return err
+	}
+	if locked.Phase != sqlc.GamePhaseActive {
+		return nil
+	}
+	if err := assignMissing(ctx, q, locked); err != nil && !errors.Is(err, ErrNotEnoughMissions) {
+		return err
+	}
+	return nil
 }
 
 // assignMissing kräver att spelraden är låst (LockGame) i samma transaktion,
