@@ -11,7 +11,7 @@ const databaseURL =
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 120_000,
+  timeout: 180_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -22,7 +22,10 @@ export default defineConfig({
     locale: 'sv-SE',
     timezoneId: 'Europe/Stockholm',
     trace: 'retain-on-failure',
-    ...devices['Pixel 7'],
+    // Telefonstorlek, men utan mobilemulering: Chromiums pekemulering träffar fel
+    // knapp efter scroll när datorn är hårt belastad (som i CI).
+    ...devices['Desktop Chrome'],
+    viewport: { width: 412, height: 839 },
   },
   webServer: {
     cwd: '..',

@@ -29,9 +29,16 @@ export class Recorder {
   /** Väntar tills sidorna har skickat över allt de tagit emot. */
   async settle() {
     for (const page of this.context.pages()) {
-      await page
-        .evaluate(() => Promise.all((window as unknown as { __fsmPending: Set<Promise<unknown>> }).__fsmPending ?? []))
-        .catch(() => {})
+      const stuck = await page
+        .evaluate(async () => {
+          const pending = (window as unknown as { __fsmPending: Map<Promise<unknown>, string> }).__fsmPending
+          if (!pending) return []
+          const timeout = new Promise((r) => setTimeout(r, 10_000))
+          await Promise.race([Promise.all(pending.keys()), timeout])
+          return [...pending.values()]
+        })
+        .catch(() => [] as string[]) // sidan stängdes eller bytte adress
+      expect(stuck, 'svar som aldrig blev färdiglästa').toEqual([])
     }
   }
 
@@ -74,10 +81,10 @@ export async function openBrowser(browser: Browser, name: string, pin = '1234'):
   const rec = new Recorder(context)
   await context.exposeBinding('__fsmRecord', (_src, source: string, body: string) => rec.add(source, body))
   await context.addInitScript(() => {
-    const w = window as unknown as { __fsmRecord: (s: string, b: string) => Promise<void>; __fsmPending: Set<Promise<unknown>> }
-    const pending = (w.__fsmPending = new Set())
-    const track = (p: Promise<unknown>) => {
-      pending.add(p)
+    const w = window as unknown as { __fsmRecord: (s: string, b: string) => Promise<void>; __fsmPending: Map<Promise<unknown>, string> }
+    const pending = (w.__fsmPending = new Map())
+    const track = (p: Promise<unknown>, label: string) => {
+      pending.set(p, label)
       p.finally(() => pending.delete(p))
     }
     // Alla API-svar som appen hämtar.
@@ -86,7 +93,7 @@ export async function openBrowser(browser: Browser, name: string, pin = '1234'):
       const res = await origFetch(input, init)
       const url = new URL(res.url || String(input), location.href)
       const source = `${init?.method ?? 'GET'} ${url.pathname}`
-      track(res.clone().text().then((body) => w.__fsmRecord(source, body)))
+      track(res.clone().text().then((body) => w.__fsmRecord(source, body)), source)
       return res
     }
     // SSE-händelser.
@@ -94,7 +101,7 @@ export async function openBrowser(browser: Browser, name: string, pin = '1234'):
     window.EventSource = class extends Orig {
       constructor(url: string | URL, init?: EventSourceInit) {
         super(url, init)
-        const forward = (e: Event) => track(w.__fsmRecord(`SSE ${e.type}`, String((e as MessageEvent).data)))
+        const forward = (e: Event) => track(w.__fsmRecord(`SSE ${e.type}`, String((e as MessageEvent).data)), `SSE ${e.type}`)
         for (const t of ['message', 'phase', 'players', 'stats', 'reveal']) this.addEventListener(t, forward)
       }
     }
