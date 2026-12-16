@@ -35,7 +35,7 @@ LOBBY ──start──> AKTIV ──slutdatum/spelledare──> GISSNING ──
 ```
 
 - **Lobby**: spelet är skapat, deltagare går med och gör sin avatar. Spelledaren kan justera uppdragsbanken.
-- **Aktiv**: uppdragen delas ut när spelledaren trycker "Starta" (eller automatiskt vid startdatum). Deltagare loggar utförda uppdrag. Startsidan visar nedräkning och gruppens totala antal utföranden.
+- **Aktiv**: uppdragen delas ut när spelledaren trycker "Starta" (eller automatiskt vid startdatum). Deltagare loggar utförda uppdrag. Startsidan visar nedräkning och gruppens totala antal utföranden. I läget "En gång per dag" öppnar en gissningsrunda varje dag i den här fasen.
 - **Gissning**: öppnas automatiskt vid slutdatum eller manuellt. Låses när alla gissat eller när spelledaren stänger.
 - **Avslöjande**: spelledaren stegar igenom deltagarna en i taget, alla enheter följer med via SSE.
 - **Avslutat**: topplista och konfetti, spelet går att titta på i efterhand.
@@ -47,8 +47,8 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 ## 3. Funktioner
 
 ### 3.1 Skapa spel
-- Formulär: namn, startdatum, slutdatum (förval en vecka), svårighetsgrad (Lätt / Medel / Svår), falska uppdrag av/på, valfritt mål ("minst N gånger"), tema (Rymd / Jul).
-- Spelet får en kod på 6 tecken utan förväxlingsbara tecken (t.ex. `RYMD7K`) och en länk `https://<domän>/g/RYMD7K`.
+- Formulär: namn, startdatum, slutdatum (förval en vecka), svårighetsgrad (Lätt / Medel / Svår), **gissningsläge** (bara i slutet eller en gång per dag), valfritt mål ("minst N gånger"), tema (Rymd / Jul).
+- Spelet får en kod på 6 tecken utan förväxlingsbara tecken (t.ex. `RYMD7K`) och en länk `https://missions.tootit.se/g/RYMD7K`.
 - **Bjud in**: dela länk via Web Share API (öppnar SMS, WhatsApp m.m. i mobilen), en `sms:`-länk med färdig text, en QR-kod som genereras i webbläsaren, och "Kopiera länk".
 - Spelledaren får en separat **spelledarnyckel** (hemlig länk) för att styra spelet. Den ger inte tillgång till någons uppdrag.
 
@@ -59,7 +59,7 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 - Spelledaren går med som vanlig deltagare om hen vill spela.
 
 ### 3.3 Uppdragsbank
-- Minst 400 uppdrag, kategorierna **Säga något** och **Göra något**, nivåerna **Lätt** (passar barn), **Medel**, **Svår**.
+- **800 uppdrag: 400 per kategori**, kategorierna **Säga något** och **Göra något**, nivåerna **Lätt** (passar barn), **Medel**, **Svår**, ungefär jämnt fördelade.
 - Lagras som en versionerad seed-fil (`missions/bank.sv.yaml`) som läses in vid migrering. Varje uppdrag har id, text, kategori, nivå och valfri "lockbete-lämplig"-flagga.
 - Svårighetsgrad på spelet styr urvalet: Lätt = bara lätta, Medel = lätta + medel, Svår = medel + svåra.
 - Spelledaren kan välja bort uppdrag och lägga till egna. **Egna uppdrag som spelledaren skrivit delas aldrig ut till spelledaren själv**, annars kan hen räkna ut något.
@@ -68,7 +68,6 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 ### 3.4 Hemlig utdelning
 - Servern slumpar ett unikt uppdrag per deltagare med kryptografisk slump (`crypto/rand`).
 - Deltagaren ser sitt uppdrag bakom en stor "Tryck för att visa"-knapp, som döljs igen efter några sekunder eller vid tryck.
-- **Falska uppdrag** (valfritt): en del deltagare får, utöver sitt riktiga uppdrag, ett låtsasuppdrag som de ska spela ut som villospår. Gissningarna gäller det riktiga uppdraget. (Se öppna frågor.)
 - Spelledaren ser bara status ("5 av 6 har tittat på sitt uppdrag"), aldrig innehållet.
 
 ### 3.5 Under spelveckan
@@ -76,14 +75,22 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 - Startsidan: nedräkning till gissningen, gruppens totala antal utföranden, och för deltagaren själv en förloppsmätare mot målet.
 
 ### 3.6 Gissning
-- För varje annan deltagare: välj ur en blandad lista med alla utdelade uppdrag plus 3 till 5 lockbeten ur banken, eller skriv fritt.
-- Listan visar uppdragen utan koppling till personer och skickas först när gissningsfasen öppnar (se avsnitt 4).
-- Fritextgissningar bedöms av spelledaren under avslöjandet med en "Rätt/Fel"-knapp.
-- Gissningar kan ändras tills fasen låses.
+Spelledaren väljer gissningsläge när spelet skapas:
+
+- **Bara i slutet**: gissningsfasen öppnar vid slutdatum och låses när alla gissat eller spelledaren stänger den.
+- **En gång per dag**: varje dag öppnar en gissningsrunda (förval kl. 18). Man kan gissa på de deltagare man ännu inte gissat rätt på. Uppdragen ligger kvar hela spelet.
+
+För båda lägena:
+- För varje annan deltagare: välj ur en blandad lista med alla utdelade uppdrag plus några lockbeten ur banken, eller skriv fritt.
+- Listan visar uppdragen utan koppling till personer.
+- **Den som blir gissad på kan direkt markera gissningen som rätt.** Då får den som gissade veta "Rätt!" och tidpunkten sparas. Ingen annan får veta något.
+- **Fritextgissningar som ingen markerat bedöms av spelledaren först vid avslöjandet**, alltså efter att spelledarens egna gissningar är låsta. Spelledaren ser aldrig gissningar eller uppdrag i förväg.
+- Gissningar kan ändras tills de låses (dagsrundan stänger, eller gissningsfasen låses).
 
 ### 3.7 Avslöjande och poäng
 - Spelledaren visar avslöjandet på en surfplatta eller dator. Ett kort i taget: trumvirvel, sedan "Kalle hade uppdraget ...!", vilka som gissade rätt, och Kalles logg.
 - Poäng: **1 poäng per rätt gissning** och **3 bonuspoäng** om ingen gissade ens eget uppdrag.
+- **Lika poäng**: vinnaren är den som först svarade rätt (tidpunkten för den tidigaste rätta gissningen).
 - Topplista med vinnare och konfetti.
 
 ---
@@ -100,7 +107,7 @@ Det viktigaste kravet: **ett uppdrag skickas aldrig till en annan deltagares web
   - Uppdragstexter returneras bara av `GET /api/me/mission` (egen token) och, efter avslöjandet, av avslöjande-endpointen.
   - Alla svar byggs från separata DTO-typer per vy, aldrig från databasmodellen direkt. Tester kontrollerar att inga andra endpoints innehåller uppdragstext före fasen `AVSLÖJANDE`.
   - Spelledarens endpoints har inga uppdragstexter för utdelade uppdrag.
-  - Gissningslistan (alla utdelade uppdrag + lockbeten, blandade, utan personkoppling) skickas först i fasen `GISSNING`. Det är den enda tolkningen där gissning ur lista fungerar; kopplingen person → uppdrag skickas först vid avslöjandet.
+  - Gissningslistan (alla utdelade uppdrag + lockbeten, blandade, utan personkoppling) skickas först när den första gissningsrundan öppnar (fasen `GISSNING`, eller första dagsrundan). Det är den enda tolkningen där gissning ur lista fungerar; kopplingen person → uppdrag skickas först vid avslöjandet.
 - **Webbsäkerhet**: strikt Content-Security-Policy (inga externa skript), inga tredjepartsanrop, CSRF-skydd via SameSite + `Origin`-kontroll, storleksgränser på inmatning, all text escapad av React.
 - **Container**: icke-root, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, inget skal, healthcheck via `fsm healthcheck`-subkommando i samma binär.
 - **Databas**: egen Postgres-användare med bara de rättigheter appen behöver, TLS mellan app och databas om de ligger på olika värdar, nattlig `pg_dump` på Proxmox.
@@ -110,20 +117,21 @@ Det viktigaste kravet: **ett uppdrag skickas aldrig till en annan deltagares web
 ## 5. Datamodell (Postgres)
 
 ```
-games            id, code (unik), name, starts_at, ends_at, difficulty, fake_missions, goal_count,
+games            id, code (unik), name, starts_at, ends_at, difficulty, guess_mode (end|daily), goal_count,
                  theme, phase, host_key_hash, created_at
 players          id, game_id, name, avatar (jsonb), pin_hash, token_hash, is_host, created_at
 missions         id, game_id (NULL = banken), text, category (say|do), level (easy|medium|hard),
                  author_player_id (NULL för banken)
 game_excluded    game_id, mission_id
-assignments      player_id (PK), mission_id, fake_mission_id (NULL), seen_at
+assignments      player_id (PK), mission_id, seen_at
 mission_logs     id, player_id, note, done_at
 guess_options    game_id, mission_id, is_decoy   -- skapas när gissningen öppnar
-guesses          guesser_id, target_id, mission_id (NULL), free_text (NULL), judged_correct (NULL)
+guesses          guesser_id, target_id, round (dag-nr eller 0), mission_id (NULL), free_text (NULL),
+                 judged_correct (NULL), judged_by (target|host), created_at, judged_at
 reveal_state     game_id, current_index, revealed_player_ids
 ```
 
-Unika index: `assignments(mission_id)` inom ett spel (via spel-id i nyckeln), `guesses(guesser_id, target_id)`.
+Unika index: `assignments(mission_id)` inom ett spel (via spel-id i nyckeln), `guesses(guesser_id, target_id, round)`.
 
 ---
 
@@ -138,7 +146,9 @@ Unika index: `assignments(mission_id)` inom ett spel (via spel-id i nyckeln), `g
 | GET | `/api/me` / `/api/me/mission` | deltagaren |
 | POST | `/api/me/logs` | deltagaren loggar |
 | GET | `/api/games/{code}/stats` | antal utföranden totalt, nedräkning |
-| GET/PUT | `/api/games/{code}/guesses` | deltagaren, i fas GISSNING |
+| GET/PUT | `/api/games/{code}/guesses` | deltagaren, när en gissningsrunda är öppen |
+| GET | `/api/me/guesses-on-me` | deltagaren: gissningar på mig, för att kunna ge rätt |
+| POST | `/api/me/guesses-on-me/{id}/correct` | deltagaren markerar en gissning som rätt |
 | POST | `/api/host/{code}/start`, `/open-guessing`, `/close-guessing`, `/reveal/next` | spelledarnyckel |
 | GET/POST | `/api/host/{code}/missions` | spelledarnyckel: välja bort, lägga till egna |
 | GET | `/api/games/{code}/events` | SSE: fasbyten och avslöjande |
@@ -169,20 +179,20 @@ Varje fas blir ett antal GitHub-issues och mergas som egna PR:er.
 |---|---|---|
 | **0. Grund** | Go-modul, React/Vite, `go:embed`, migreringar, Dockerfile (distroless), `docker-compose.yml` med Postgres för utveckling, GitHub Actions | `docker compose up` visar en startsida och CI är grön |
 | **1. Skapa och gå med** | Designprototyp, skapa spel, spelkod, inbjudan (dela/SMS/QR), gå med, avatar, PIN, cookie | Två telefoner kan vara med i samma lobby |
-| **2. Uppdragsbank** | 400+ uppdrag i seed-fil, filtrering på nivå, välja bort, egna uppdrag | Claes har godkänt banken |
-| **3. Utdelning** | Slumpad unik utdelning, "Tryck för att visa", falska uppdrag, läcktester | Ingen endpoint läcker andras uppdrag (testat) |
+| **2. Uppdragsbank** | 800 uppdrag (400 Säga + 400 Göra) i seed-fil, filtrering på nivå, välja bort, egna uppdrag | Claes har godkänt banken |
+| **3. Utdelning** | Slumpad unik utdelning, "Tryck för att visa", läcktester | Ingen endpoint läcker andras uppdrag (testat) |
 | **4. Spelveckan** | Logga utförande, startsida med nedräkning och total, mål, automatisk fasövergång | Ett spel kan köras en vecka |
-| **5. Gissning** | Lista + lockbeten, fritext, låsning | Alla kan gissa på alla |
-| **6. Avslöjande** | SSE, storskärmsvy, animationer, poäng, topplista, konfetti | Ett helt spel spelat från början till slut |
+| **5. Gissning** | Gissningsläge slut/dagligen, lista + lockbeten, fritext, "ge rätt" av den gissade, låsning | Alla kan gissa på alla |
+| **6. Avslöjande** | SSE, storskärmsvy, animationer, spelledarens bedömning av fritext, poäng med tidsavgörande, topplista, konfetti | Ett helt spel spelat från början till slut |
 | **7. Finputs** | Jultema, PWA, tillgänglighet, laddningstider | Testat med ett barn och en vuxen |
-| **8. Drift** | Image på `ghcr.io`, compose-fil för Proxmox, Caddy med TLS, backup | Spelet körs i Claes Proxmox |
+| **8. Drift** | Image på `ghcr.io`, compose-fil för Proxmox, Caddy med TLS för `missions.tootit.se`, backup | Spelet körs i Claes Proxmox |
 
 ---
 
-## 9. Öppna frågor till Claes
+## 9. Beslut (Claes, 2026-12-16)
 
-1. **Gissning en gång per dag eller bara i slutet?** Planen bygger "bara i slutet" först. Daglig gissning kan läggas till som inställning senare, men då behöver vi bestämma om rätt gissning under veckan avslöjar uppdraget direkt.
-2. **Falska uppdrag**: stämmer tolkningen att den som får ett falskt uppdrag har *både* ett riktigt och ett låtsasuppdrag, och att gissningarna gäller det riktiga?
-3. **Svårighetsgrad**: du skrev "lätt eller svårt" men banken har tre nivåer. Är tre val (Lätt/Medel/Svår) okej?
-4. **Domän och åtkomst**: ska spelet nås från internet (behövs för att deltagare ska kunna använda mobildata), och har du en domän och reverse proxy i Proxmox redan?
-5. **Fritextgissningar**: räcker det att spelledaren bedömer dem för hand under avslöjandet?
+1. Gissningsläge väljs när spelet skapas: bara i slutet eller en gång per dag.
+2. Inga falska uppdrag.
+3. Tre svårighetsnivåer, 400 uppdrag i varje kategori.
+4. Spelet nås från internet på `https://missions.tootit.se`.
+5. Spelledaren spelar med och får inte se gissningar i förväg; fritext bedöms i slutet. Den som blir gissad på kan direkt ge rätt. Vid lika poäng vinner den som först svarade rätt.
