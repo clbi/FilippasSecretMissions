@@ -1,0 +1,16 @@
+missions.tootit.se {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# SSE (/api/games/*/events) is flushed immediately by reverse_proxy.
+	reverse_proxy 192.168.200.11:8080 {
+		health_uri /healthz
+		health_interval 30s
+	}
+}
