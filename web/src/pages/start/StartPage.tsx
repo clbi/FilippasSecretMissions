@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { routes } from '../../App'
 import { CODE_RE, normalizeCode } from './kit/code'
 import { listMyGames } from './kit/myGames'
+import { TextField } from '../../components'
 import { Button, Card, ErrorText, LinkButton, Page } from './kit/ui'
 
 export default function StartPage() {
@@ -26,11 +27,10 @@ export default function StartPage() {
       <p className="g-lead">🕵️ Hemliga uppdrag. Klara ditt eget och gissa vad de andra har!</p>
 
       <Card title="🚀 Gå med i ett spel">
-        <form onSubmit={join} className="g-card" style={{ padding: 0, border: 0, background: 'none' }}>
-          <label className="g-field">
-            Spelkod
-            <input
-              className="g-input g-code-input"
+        <form onSubmit={join} className="g-form">
+          <TextField
+              label="Spelkod"
+              className="g-code-input"
               value={code}
               onChange={(e) => {
                 setCode(normalizeCode(e.target.value))
@@ -40,9 +40,7 @@ export default function StartPage() {
               autoCapitalize="characters"
               autoComplete="off"
               inputMode="text"
-              aria-label="Spelkod"
             />
-          </label>
           <ErrorText error={error} />
           <Button type="submit">Gå med ➡️</Button>
         </form>

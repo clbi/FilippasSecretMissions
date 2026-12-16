@@ -1,11 +1,11 @@
 // Deltagarens startsida: lobby, mitt uppdrag, logga och nedräkning.
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError, hostKey, type GamePublic, type Me, type Mission, type Schemas, type Stats } from '../../api/client'
 import { routes } from '../../App'
-import { AvatarFigure } from '../start/kit/AvatarFigure'
+import { Avatar, Countdown as DsCountdown, ProgressBar, Stat, TapToReveal, TextArea, ThemeProvider } from '../../components'
 import { useGameEvents } from '../start/kit/useGameEvents'
-import { categoryLabel, formatCountdown, formatDate, phaseLabel } from '../start/kit/time'
+import { categoryLabel, formatDate, phaseLabel } from '../start/kit/time'
 import { Button, Card, ErrorText, LinkButton, Loading, Page, errorText } from '../start/kit/ui'
 
 type LogEntry = Schemas['LogEntry']
@@ -55,17 +55,14 @@ export default function HomePage() {
   const isHost = !!hostKey.get(code)
 
   return (
+    <ThemeProvider theme={game.theme}>
     <Page>
-      <div className="g-row" style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
-        <div style={{ flex: '0 0 auto' }}>
-          <AvatarFigure avatar={me.player.avatar} size={64} title={me.player.name} />
-        </div>
-        <div>
-          <h1 style={{ textAlign: 'left', fontSize: '1.4rem' }}>Hej {me.player.name}!</h1>
-          <p className="g-muted">
-            {game.name} · {phaseLabel[game.phase]}
-          </p>
-        </div>
+      <div className="g-center">
+        <Avatar avatar={me.player.avatar} size={72} name={me.player.name} bob />
+        <h1>Hej {me.player.name}!</h1>
+        <p className="g-muted">
+          {game.name} · {phaseLabel[game.phase]}
+        </p>
       </div>
 
       {game.phase === 'lobby' && <Lobby game={game} />}
@@ -77,9 +74,7 @@ export default function HomePage() {
           <LogCard code={code} logs={logs} stats={stats} onLogged={load} />
           <LinkButton to={routes.guess(code)}>🕵️ Gissa de andras uppdrag</LinkButton>
           <Card title="👥 Uppdragsgruppen">
-            <p className="g-muted">
-              Hela gruppen har klarat uppdrag <strong>{stats.totalLogs}</strong> gånger.
-            </p>
+            <Stat value={stats.totalLogs} label="gånger har gruppen klarat sina uppdrag" />
             <PlayerList players={game.players} />
           </Card>
         </>
@@ -104,6 +99,7 @@ export default function HomePage() {
         </LinkButton>
       )}
     </Page>
+    </ThemeProvider>
   )
 }
 
@@ -126,7 +122,7 @@ function PlayerList({ players }: { players: GamePublic['players'] }) {
     <ul className="g-players">
       {players.map((p) => (
         <li key={p.id} className="g-player">
-          <AvatarFigure avatar={p.avatar} size={40} title={p.name} />
+          <Avatar avatar={p.avatar} size={40} />
           {p.name}
           {p.isHost && <span className="g-meta">🎛️ Spelledare</span>}
         </li>
@@ -136,74 +132,46 @@ function PlayerList({ players }: { players: GamePublic['players'] }) {
 }
 
 function Countdown({ endsAt, offset }: { endsAt: string; offset: number }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  const left = new Date(endsAt).getTime() - (now + offset)
+  // offset = serverns klocka minus telefonens, så att nedräkningen stämmer även om telefonen går fel.
+  const to = new Date(new Date(endsAt).getTime() - offset)
   return (
-    <Card>
-      <div className="g-stat" role="timer" aria-live="off">
-        <span>⏳ Gissningen stänger om</span>
-        <strong>{formatCountdown(left)}</strong>
-        <small className="g-muted">{formatDate(endsAt)}</small>
-      </div>
+    <Card title="⏳ Gissningen stänger om">
+      <DsCountdown to={to} label="Tid kvar tills gissningen stänger" />
+      <p className="g-muted g-center">
+        <small>{formatDate(endsAt)}</small>
+      </p>
     </Card>
   )
 }
 
-/** Uppdraget visas bara efter tryck och döljs igen efter några sekunder. */
+/** Uppdraget hämtas först vid tryck och döljs igen efter några sekunder. */
 function MissionCard({ code }: { code: string }) {
   const [mission, setMission] = useState<Mission | null>(null)
-  const [visible, setVisible] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current)
-  }, [])
-
-  async function show() {
+  async function fetchMission() {
+    if (mission) return
     setError(null)
     try {
-      let m = mission
-      if (!m) {
-        m = await api<Mission>(`/api/games/${code}/me/mission`)
-        setMission(m)
-        api(`/api/games/${code}/me/mission/seen`, { method: 'POST' }).catch(() => {})
-      }
-      setVisible(true)
-      if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => setVisible(false), HIDE_AFTER_MS)
+      setMission(await api<Mission>(`/api/games/${code}/me/mission`))
+      api(`/api/games/${code}/me/mission/seen`, { method: 'POST' }).catch(() => {})
     } catch (e) {
       setError(errorText(e))
     }
   }
 
-  function hide() {
-    if (timer.current) clearTimeout(timer.current)
-    setVisible(false)
-  }
-
   return (
     <Card title="🤫 Mitt hemliga uppdrag">
-      {visible && mission ? (
-        <>
-          <p className="g-muted g-center">{categoryLabel[mission.category]}</p>
-          <p className="g-mission">{mission.text}</p>
-          <Button variant="secondary" onClick={hide}>
-            🙈 Dölj
-          </Button>
-        </>
-      ) : (
-        <Button className="g-reveal-btn" onClick={show}>
-          👆 Tryck för att visa
-        </Button>
-      )}
-      <p className="g-muted g-center">
-        <small>Se till att ingen tittar!</small>
-      </p>
+      <TapToReveal hideAfterMs={HIDE_AFTER_MS} onReveal={fetchMission}>
+        {mission ? (
+          <>
+            <span className="g-muted g-center">{categoryLabel[mission.category]}</span>
+            <span className="g-mission">{mission.text}</span>
+          </>
+        ) : (
+          <span>🛰️ Hämtar …</span>
+        )}
+      </TapToReveal>
       <ErrorText error={error} />
     </Card>
   )
@@ -237,24 +205,21 @@ function LogCard({ code, logs, stats, onLogged }: { code: string; logs: LogEntry
   return (
     <Card title="✅ Jag gjorde det!">
       {goal ? (
-        <>
-          <p className="g-muted">
-            Du har gjort ditt uppdrag <strong>{mine}</strong> av {goal} gånger.
-          </p>
-          <div className="g-progress" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(mine, goal)}>
-            <div style={{ width: `${Math.min(100, (mine / goal) * 100)}%` }} />
-          </div>
-        </>
+        <ProgressBar value={mine} max={goal} label="🎯 Mot målet" />
       ) : (
         <p className="g-muted">
           Du har gjort ditt uppdrag <strong>{mine}</strong> {mine === 1 ? 'gång' : 'gånger'}.
         </p>
       )}
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <label className="g-field">
-          Anteckning (valfri) <small>Bara du ser den, tills avslöjandet</small>
-          <textarea className="g-textarea" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Vid middagen, ingen märkte något!" />
-        </label>
+      <form onSubmit={submit} className="g-form">
+        <TextArea
+          label="Anteckning (valfri)"
+          hint="Bara du ser den, tills avslöjandet"
+          maxLength={200}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Vid middagen, ingen märkte något!"
+        />
         <ErrorText error={error} />
         <Button type="submit" disabled={busy}>
           {done ? '🎉 Loggat!' : '✅ Jag gjorde det!'}
