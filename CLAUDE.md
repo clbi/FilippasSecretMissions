@@ -32,6 +32,7 @@ sqlc generate                     # efter ändring i queries/ eller migrations/
 cd web && npm run gen:api         # efter ändring i api/openapi.yaml
 cd web && npm run build && npm test
 docker compose up --build         # hela appen på http://localhost:8080
+cd e2e && npm test                # Playwright, hela spelet (se e2e/README.md)
 ```
 
 Regel: uppdragstext för andra deltagare får aldrig lämna servern före fasen `reveal`, och gissningar syns inte för spelledaren före `judging` (ADR 0003). Varje endpoint som rör uppdrag eller gissningar ska ha ett test för det.
