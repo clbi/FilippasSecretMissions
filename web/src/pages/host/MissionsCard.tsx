@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { api, type Schemas } from '../../api/client'
 import { categoryLabel, levelLabel } from '../start/kit/time'
+import { TextArea, TextField } from '../../components'
 import { Button, Card, ErrorText, errorText } from '../start/kit/ui'
 
 type HostMission = Schemas['HostMission']
@@ -85,17 +86,14 @@ export function MissionsCard({
       <p className="g-muted">
         ✍️ {customCount} egna · 🚫 {excludedCount} bortvalda. Egna uppdrag som du skriver får du aldrig själv.
       </p>
-      <form onSubmit={add} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <label className="g-field">
-          Lägg till ett eget uppdrag
-          <textarea className="g-textarea" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} placeholder="Säg ordet ”banan” tre gånger under middagen" />
-        </label>
+      <form onSubmit={add} className="g-form">
+        <TextArea label="Lägg till ett eget uppdrag" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} placeholder="Säg ordet ”banan” tre gånger under middagen" />
         <div className="g-row">
-          <select className="g-select" aria-label="Kategori" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+          <select className="fsm-input" aria-label="Kategori" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
             <option value="say">💬 Säga något</option>
             <option value="do">🤸 Göra något</option>
           </select>
-          <select className="g-select" aria-label="Nivå" value={level} onChange={(e) => setLevel(e.target.value as Level)}>
+          <select className="fsm-input" aria-label="Nivå" value={level} onChange={(e) => setLevel(e.target.value as Level)}>
             <option value="easy">Lätt</option>
             <option value="medium">Medel</option>
             <option value="hard">Svår</option>
@@ -111,7 +109,7 @@ export function MissionsCard({
       </Button>
       {open && missions && (
         <>
-          <input className="g-input" placeholder="Sök uppdrag" aria-label="Sök uppdrag" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <TextField label="Sök uppdrag" value={filter} onChange={(e) => setFilter(e.target.value)} />
           {custom.length > 0 && (
             <ul className="g-list" aria-label="Egna uppdrag">
               {custom.map((m) => (

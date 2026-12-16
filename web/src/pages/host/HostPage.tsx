@@ -3,13 +3,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError, hostKey, type Me, type Schemas } from '../../api/client'
 import { routes } from '../../App'
-import { AvatarFigure } from '../start/kit/AvatarFigure'
+import { Avatar, Notice, ThemeProvider } from '../../components'
 import { rememberGame } from '../start/kit/myGames'
 import { QrCode } from '../start/kit/QrCode'
 import { canShare, copyText, inviteText, smsHref } from '../start/kit/share'
 import { useGameEvents } from '../start/kit/useGameEvents'
 import { formatDate, levelLabel, phaseLabel } from '../start/kit/time'
-import { Button, Card, ErrorText, LinkButton, Loading, Page, errorText } from '../start/kit/ui'
+import { anchorButtonClass, Button, Card, ErrorText, LinkButton, Loading, Page, errorText } from '../start/kit/ui'
 import { MissionsCard } from './MissionsCard'
 
 type HostView = Schemas['HostView']
@@ -62,7 +62,7 @@ export default function HostPage() {
     return (
       <Page>
         <h1>🎛️ Spelledare</h1>
-        <p className="g-error">Du behöver spelledarlänken för att styra spelet {code}. Öppna länken du sparade när spelet skapades.</p>
+        <Notice tone="warning">Du behöver spelledarlänken för att styra spelet {code}. Öppna länken du sparade när spelet skapades.</Notice>
         <Button variant="secondary" onClick={() => navigate(routes.start())}>
           ⬅️ Till start
         </Button>
@@ -85,6 +85,7 @@ export default function HostPage() {
   }
 
   return (
+    <ThemeProvider theme={game.theme}>
     <Page>
       <h1>🎛️ {game.name}</h1>
       <p className="g-lead">
@@ -120,7 +121,7 @@ export default function HostPage() {
         <ul className="g-players">
           {players.map((p) => (
             <li key={p.id} className="g-player">
-              <AvatarFigure avatar={p.avatar} size={40} title={p.name} />
+              <Avatar avatar={p.avatar} size={40} />
               {p.name}
               {game.phase !== 'lobby' && (
                 <span className="g-meta">
@@ -158,6 +159,7 @@ export default function HostPage() {
       {game.phase === 'judging' && <LinkButton to={routes.judge(code)}>⚖️ Bedöm gissningarna</LinkButton>}
       {(game.phase === 'reveal' || game.phase === 'finished') && <LinkButton to={routes.reveal(code)}>{game.phase === 'reveal' ? '🥁 Till avslöjandet' : '🏆 Topplistan'}</LinkButton>}
     </Page>
+    </ThemeProvider>
   )
 }
 
@@ -185,7 +187,7 @@ function InviteCard({ gameName, code, url }: { gameName: string; code: string; u
         <Button onClick={() => navigator.share({ title: gameName, text, url }).catch(() => {})}>📤 Dela inbjudan</Button>
       )}
       <div className="g-row">
-        <a className="g-btn secondary" href={smsHref(text)}>
+        <a className={anchorButtonClass()} href={smsHref(text)}>
           💬 SMS
         </a>
         <Button variant="secondary" onClick={async () => setCopied(await copyText(url))}>

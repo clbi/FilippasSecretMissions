@@ -4,19 +4,20 @@ import { api, hostKey, type Schemas } from '../../api/client'
 import { routes } from '../../App'
 import { rememberGame } from '../start/kit/myGames'
 import { fromLocalInput, toLocalInput } from '../start/kit/time'
+import { ChoiceGroup, TextField, useTheme } from '../../components'
 import { Button, Card, ErrorText, Page, errorText } from '../start/kit/ui'
 
 type Level = Schemas['Level']
 type Theme = Schemas['Theme']
 
-const levels: { id: Level; label: string; help: string }[] = [
-  { id: 'easy', label: '🟢 Lätt', help: 'Passar barn' },
-  { id: 'medium', label: '🟡 Medel', help: 'Lätta och medel' },
-  { id: 'hard', label: '🔴 Svår', help: 'Medel och svåra' },
+const levels: { value: Level; label: string; icon: string }[] = [
+  { value: 'easy', label: 'Lätt (passar barn)', icon: '🟢' },
+  { value: 'medium', label: 'Medel', icon: '🟡' },
+  { value: 'hard', label: 'Svår', icon: '🔴' },
 ]
-const themes: { id: Theme; label: string }[] = [
-  { id: 'space', label: '🌌 Rymd' },
-  { id: 'christmas', label: '🎄 Jul' },
+const themes: { value: Theme; label: string; icon: string }[] = [
+  { value: 'space', label: 'Rymd', icon: '🌌' },
+  { value: 'christmas', label: 'Jul', icon: '🎄' },
 ]
 
 export default function CreatePage() {
@@ -30,6 +31,7 @@ export default function CreatePage() {
   const [goal, setGoal] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  useTheme(theme)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -62,49 +64,30 @@ export default function CreatePage() {
   return (
     <Page>
       <h1>✨ Skapa spel</h1>
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={submit} className="g-form">
         <Card>
-          <label className="g-field">
-            Vad heter spelet?
-            <input className="g-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Julveckan hos mormor" />
-          </label>
-          <label className="g-field">
-            Start
-            <input className="g-input" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
-          </label>
-          <label className="g-field">
-            Slut <small>Då stängs gissningen</small>
-            <input className="g-input" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
-          </label>
-        </Card>
-
-        <Card title="Hur svårt?">
-          <div className="g-choices" role="group" aria-label="Svårighetsgrad">
-            {levels.map((l) => (
-              <button key={l.id} type="button" className="g-choice" aria-pressed={difficulty === l.id} onClick={() => setDifficulty(l.id)}>
-                {l.label}
-                <br />
-                <small>{l.help}</small>
-              </button>
-            ))}
-          </div>
-        </Card>
-
-        <Card title="Tema">
-          <div className="g-choices" role="group" aria-label="Tema">
-            {themes.map((t) => (
-              <button key={t.id} type="button" className="g-choice" aria-pressed={theme === t.id} onClick={() => setTheme(t.id)}>
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <TextField label="Vad heter spelet?" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Julveckan hos mormor" />
+          <TextField label="Start" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+          <TextField label="Slut" hint="Då stängs gissningen" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
         </Card>
 
         <Card>
-          <label className="g-field">
-            Mål (valfritt) <small>Hur många gånger ska man göra sitt uppdrag?</small>
-            <input className="g-input" type="number" inputMode="numeric" min={1} max={100} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Till exempel 3" />
-          </label>
+          <ChoiceGroup label="Hur svårt?" options={levels} value={difficulty} onChange={setDifficulty} />
+          <ChoiceGroup label="Tema" options={themes} value={theme} onChange={setTheme} />
+        </Card>
+
+        <Card>
+          <TextField
+            label="Mål (valfritt)"
+            hint="Hur många gånger ska man göra sitt uppdrag?"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={100}
+            value={goal}
+            onChange={(e) => setGoal(e.target.value)}
+            placeholder="Till exempel 3"
+          />
         </Card>
 
         <ErrorText error={error} />

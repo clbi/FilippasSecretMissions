@@ -1,66 +1,56 @@
-// Små UI-byggstenar för ström G. När designsystemet (web/src/components) finns
-// kan de här bytas mot det utan att sidorna ändras.
+// Tunna omslag runt designsystemet (web/src/components) för sidorna i ström G.
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Button as DsButton, buttonClass, Card as DsCard, Notice, Screen, Spinner } from '../../../components'
 import './kit.css'
 
+type Variant = 'primary' | 'secondary' | 'danger'
+
 export function Page({ children }: { children: ReactNode }) {
-  return <main className="g-page">{children}</main>
+  return (
+    <Screen>
+      <div className="g-page">{children}</div>
+    </Screen>
+  )
 }
 
 export function Card({ children, title }: { children: ReactNode; title?: string }) {
   return (
-    <section className="g-card">
-      {title && <h2>{title}</h2>}
-      {children}
-    </section>
+    <DsCard title={title}>
+      <div className="g-card-body">{children}</div>
+    </DsCard>
   )
 }
-
-type Variant = 'primary' | 'secondary' | 'danger'
 
 export function Button({
   variant = 'primary',
   small,
-  className,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; small?: boolean }) {
-  const cls = ['g-btn', variant !== 'primary' && variant, small && 'small', className].filter(Boolean).join(' ')
-  return <button type="button" className={cls} {...rest} />
+  return <DsButton variant={variant} block={!small} {...rest} />
 }
 
-export function LinkButton({
-  to,
-  children,
-  variant = 'primary',
-}: {
-  to: string
-  children: ReactNode
-  variant?: Variant
-}) {
+export function LinkButton({ to, children, variant = 'primary' }: { to: string; children: ReactNode; variant?: Variant }) {
   return (
-    <Link to={to} className={['g-btn', variant !== 'primary' && variant].filter(Boolean).join(' ')}>
+    <Link to={to} className={buttonClass({ variant, block: true })}>
       {children}
     </Link>
   )
 }
 
+/** Knappstil för vanliga <a>-länkar (t.ex. sms:). */
+export const anchorButtonClass = (variant: Variant = 'secondary') => buttonClass({ variant, block: true })
+
 export function ErrorText({ error }: { error: string | null }) {
   if (!error) return null
-  return (
-    <p className="g-error" role="alert">
-      ⚠️ {error}
-    </p>
-  )
+  return <Notice tone="danger">{error}</Notice>
 }
 
 export function Loading() {
   return (
-    <Page>
-      <p className="g-lead" role="status">
-        🛰️ Laddar …
-      </p>
-    </Page>
+    <Screen>
+      <Spinner label="Laddar …" />
+    </Screen>
   )
 }
 

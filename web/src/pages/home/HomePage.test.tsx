@@ -31,7 +31,7 @@ test('uppdraget hämtas och visas först efter tryck, och döljs igen', async ()
   expect(await screen.findByText('Säg ordet banan tre gånger')).toBeInTheDocument()
   expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/me/mission/seen'))).toBe(true)
 
-  fireEvent.click(screen.getByRole('button', { name: /Dölj/ }))
+  fireEvent.click(screen.getByRole('button', { name: /dölja/ }))
   expect(screen.queryByText(/banan/)).not.toBeInTheDocument()
 })
 

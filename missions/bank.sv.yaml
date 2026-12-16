@@ -1,0 +1,1224 @@
+# Uppdragsbanken för Filippas Secret Missions (svenska).
+#
+# 1 200 uppdrag: 400 per nivå (easy = Lätt, medium = Medel, hard = Svår),
+# 200 "Säga något" (say) och 200 "Göra något" (do) per nivå. Lätt passar barn.
+#
+# Läses in i tabellen missions (game_id NULL) varje gång servern startar och
+# vid `fsm migrate`. Inläsningen är idempotent: finns id:t redan uppdateras
+# text, kategori och nivå, annars läggs uppdraget till. Ett id får aldrig
+# återanvändas för ett annat uppdrag, eftersom utdelade uppdrag pekar på id:t.
+# Ta inte bort rader; skriv om texten i stället. Testet i
+# internal/missions/bank_test.go kontrollerar antal, fördelning och dubbletter.
+missions:
+
+  # Lätt, Säga något
+  - {id: easy-say-001, level: easy, category: say, text: 'Säg "banan" tre gånger under en dag utan att någon frågar varför.'}
+  - {id: easy-say-002, level: easy, category: say, text: 'Säg "superbra!" varje gång någon visar dig något.'}
+  - {id: easy-say-003, level: easy, category: say, text: 'Säg "abrakadabra" när du öppnar en dörr.'}
+  - {id: easy-say-004, level: easy, category: say, text: 'Säg "mums" efter varje måltid.'}
+  - {id: easy-say-005, level: easy, category: say, text: 'Säg "tack, kapten!" till någon som hjälper dig.'}
+  - {id: easy-say-006, level: easy, category: say, text: 'Säg "spännande!" minst fem gånger under en dag.'}
+  - {id: easy-say-007, level: easy, category: say, text: 'Säg "hej hej" i stället för bara "hej" när du hälsar.'}
+  - {id: easy-say-008, level: easy, category: say, text: 'Säg "precis som en pingvin" om något helt vanligt.'}
+  - {id: easy-say-009, level: easy, category: say, text: 'Säg "fantastiskt" varje gång du får mat.'}
+  - {id: easy-say-010, level: easy, category: say, text: 'Säg "kanon" när någon frågar hur du mår.'}
+  - {id: easy-say-011, level: easy, category: say, text: 'Säg "jippi!" när du ska borsta tänderna.'}
+  - {id: easy-say-012, level: easy, category: say, text: 'Säg "ojdå" när du sätter dig ner.'}
+  - {id: easy-say-013, level: easy, category: say, text: 'Säg "vilken tur!" minst tre gånger under en dag.'}
+  - {id: easy-say-014, level: easy, category: say, text: 'Säg "godmorgon" till någon på eftermiddagen.'}
+  - {id: easy-say-015, level: easy, category: say, text: 'Säg "tummen upp" högt i stället för att visa tummen.'}
+  - {id: easy-say-016, level: easy, category: say, text: 'Säg "på riktigt?" när någon berättar något vanligt.'}
+  - {id: easy-say-017, level: easy, category: say, text: 'Säg "äntligen!" när det är dags för mat.'}
+  - {id: easy-say-018, level: easy, category: say, text: 'Säg "pling" när du kommer på en idé.'}
+  - {id: easy-say-019, level: easy, category: say, text: 'Säg "jag är redo!" innan du gör något enkelt, som att ta på skorna.'}
+  - {id: easy-say-020, level: easy, category: say, text: 'Säg "kaka" när du ska säga nej, till exempel "kaka, tack".'}
+  - {id: easy-say-021, level: easy, category: say, text: 'Säg "tjoho!" när någon kommer hem.'}
+  - {id: easy-say-022, level: easy, category: say, text: 'Säg "lugn i stormen" när någon har bråttom.'}
+  - {id: easy-say-023, level: easy, category: say, text: 'Säg namnet på ett djur i varje mening när du äter middag.'}
+  - {id: easy-say-024, level: easy, category: say, text: 'Säg "en gång till!" efter att någon berättat ett skämt.'}
+  - {id: easy-say-025, level: easy, category: say, text: 'Säg "hoppsan" minst fem gånger under en dag.'}
+  - {id: easy-say-026, level: easy, category: say, text: 'Säg "vad bra att du frågar" innan du svarar på en fråga.'}
+  - {id: easy-say-027, level: easy, category: say, text: 'Säg "det är hemligt" när någon frågar vad du gjort i dag.'}
+  - {id: easy-say-028, level: easy, category: say, text: 'Säg "glass" när någon frågar vad du vill äta, oavsett vad det är för mat.'}
+  - {id: easy-say-029, level: easy, category: say, text: 'Säg "jag älskar tisdagar" även om det inte är tisdag.'}
+  - {id: easy-say-030, level: easy, category: say, text: 'Säg "aj aj kapten" när någon ber dig göra något.'}
+  - {id: easy-say-031, level: easy, category: say, text: 'Säg ordet "regnbåge" tre gånger under en dag.'}
+  - {id: easy-say-032, level: easy, category: say, text: 'Säg "hur mår din tå i dag?" till någon.'}
+  - {id: easy-say-033, level: easy, category: say, text: 'Säg "god natt" med en rolig röst till alla i familjen.'}
+  - {id: easy-say-034, level: easy, category: say, text: 'Säg "tack för maten" på ett nytt sätt varje dag.'}
+  - {id: easy-say-035, level: easy, category: say, text: 'Säg "jag är som en raket i dag" när någon frågar hur du mår.'}
+  - {id: easy-say-036, level: easy, category: say, text: 'Säg "visste du att..." och berätta en rolig fakta om djur varje dag.'}
+  - {id: easy-say-037, level: easy, category: say, text: 'Säg "plopp" när du drar ut en stol.'}
+  - {id: easy-say-038, level: easy, category: say, text: 'Säg "bra jobbat, team!" efter att ni dukat av.'}
+  - {id: easy-say-039, level: easy, category: say, text: 'Säg "jag är hungrig som en björn" före en måltid.'}
+  - {id: easy-say-040, level: easy, category: say, text: 'Säg "ett, två, tre, kör!" innan du börjar äta.'}
+  - {id: easy-say-041, level: easy, category: say, text: 'Säg "jösses amalia" när du blir förvånad.'}
+  - {id: easy-say-042, level: easy, category: say, text: 'Säg "mitt favoritord är knäckebröd" någon gång under dagen.'}
+  - {id: easy-say-043, level: easy, category: say, text: 'Säg "puh!" när du sätter dig i soffan.'}
+  - {id: easy-say-044, level: easy, category: say, text: 'Säg "ha en strålande dag!" till någon på morgonen.'}
+  - {id: easy-say-045, level: easy, category: say, text: 'Säg "jag tror det kommer att snöa" oavsett väder.'}
+  - {id: easy-say-046, level: easy, category: say, text: 'Säg "det luktar äventyr" när du kommer in i ett rum.'}
+  - {id: easy-say-047, level: easy, category: say, text: 'Säg "hallå, hallå" när du svarar någon som ropar på dig.'}
+  - {id: easy-say-048, level: easy, category: say, text: 'Säg "oj vad gott" innan du ens har smakat maten.'}
+  - {id: easy-say-049, level: easy, category: say, text: 'Säg "en kram om dagen är bra för magen" till någon.'}
+  - {id: easy-say-050, level: easy, category: say, text: 'Säg "tick tack" när någon tittar på klockan.'}
+  - {id: easy-say-051, level: easy, category: say, text: 'Säg "jag är en hemlig agent" på skämt så att alla tror att det är ett skämt.'}
+  - {id: easy-say-052, level: easy, category: say, text: 'Säg "kolla, en fågel!" när du vill byta samtalsämne.'}
+  - {id: easy-say-053, level: easy, category: say, text: 'Säg "mjau" när någon klappar dig på huvudet eller axeln.'}
+  - {id: easy-say-054, level: easy, category: say, text: 'Säg "smaskens" när du äter något gott.'}
+  - {id: easy-say-055, level: easy, category: say, text: 'Säg "vi ses, krokodil" när någon går.'}
+  - {id: easy-say-056, level: easy, category: say, text: 'Säg "det var en gång..." innan du berättar vad du har gjort i dag.'}
+  - {id: easy-say-057, level: easy, category: say, text: 'Säg "gissa vad!" innan du säger något vanligt.'}
+  - {id: easy-say-058, level: easy, category: say, text: 'Säg "wow" minst tio gånger under en dag.'}
+  - {id: easy-say-059, level: easy, category: say, text: 'Säg "trevligt!" när någon berättar vad de ska göra.'}
+  - {id: easy-say-060, level: easy, category: say, text: 'Säg "nu kör vi!" innan du gör något.'}
+  - {id: easy-say-061, level: easy, category: say, text: 'Säg ordet "pannkaka" i ett samtal som inte handlar om mat.'}
+  - {id: easy-say-062, level: easy, category: say, text: 'Säg "jag har en idé" och föreslå sedan något helt vanligt.'}
+  - {id: easy-say-063, level: easy, category: say, text: 'Säg "tusen tack" i stället för "tack".'}
+  - {id: easy-say-064, level: easy, category: say, text: 'Säg "godis är bra för hjärnan" på skämt.'}
+  - {id: easy-say-065, level: easy, category: say, text: 'Säg "det här är min bästa dag" minst två gånger.'}
+  - {id: easy-say-066, level: easy, category: say, text: 'Säg "lycka till" när någon ska göra något helt vanligt, som att gå på toaletten.'}
+  - {id: easy-say-067, level: easy, category: say, text: 'Säg ett rim varje gång du hälsar på någon, till exempel "hej på dig, din gamla kurrekik".'}
+  - {id: easy-say-068, level: easy, category: say, text: 'Säg "beep boop" som en robot när du är klar med något.'}
+  - {id: easy-say-069, level: easy, category: say, text: 'Säg "vilken fin tröja" till någon varje dag.'}
+  - {id: easy-say-070, level: easy, category: say, text: 'Säg "jag gillar ditt hår i dag" till tre olika personer.'}
+  - {id: easy-say-071, level: easy, category: say, text: 'Säg "hej" på ett annat språk minst tre gånger.'}
+  - {id: easy-say-072, level: easy, category: say, text: 'Säg "chokladkaka" när någon nyser, i stället för "prosit".'}
+  - {id: easy-say-073, level: easy, category: say, text: 'Säg "kom igen nu, sniglar" när familjen ska gå ut.'}
+  - {id: easy-say-074, level: easy, category: say, text: 'Säg "titta vilken fin himmel" minst två gånger.'}
+  - {id: easy-say-075, level: easy, category: say, text: 'Säg "jag har drömt om en drake" och berätta en kort dröm.'}
+  - {id: easy-say-076, level: easy, category: say, text: 'Säg "skål för livet!" när du dricker vatten.'}
+  - {id: easy-say-077, level: easy, category: say, text: 'Säg "smaklig måltid" före varje måltid.'}
+  - {id: easy-say-078, level: easy, category: say, text: 'Säg "god morgon, solsken" till någon på morgonen.'}
+  - {id: easy-say-079, level: easy, category: say, text: 'Säg "kan du hålla en hemlighet?" och berätta sedan något som alla redan vet.'}
+  - {id: easy-say-080, level: easy, category: say, text: 'Säg "ett bananäventyr" någon gång under dagen.'}
+  - {id: easy-say-081, level: easy, category: say, text: 'Säg "du är bäst" till tre personer under en dag.'}
+  - {id: easy-say-082, level: easy, category: say, text: 'Säg "det var roligt" om något som var helt vanligt.'}
+  - {id: easy-say-083, level: easy, category: say, text: 'Säg "aha!" som om du kom på något stort.'}
+  - {id: easy-say-084, level: easy, category: say, text: 'Säg "jag är trött som en sengångare" någon gång under dagen.'}
+  - {id: easy-say-085, level: easy, category: say, text: 'Säg "ohoj!" när du kommer in i ett rum.'}
+  - {id: easy-say-086, level: easy, category: say, text: 'Säg "jag har en bra känsla i dag" på morgonen.'}
+  - {id: easy-say-087, level: easy, category: say, text: 'Säg "kolla mina muskler" och visa armen.'}
+  - {id: easy-say-088, level: easy, category: say, text: 'Säg "en, två, tre, fyra, fem, sex, sju, åtta, nio, tio" när du väntar på något.'}
+  - {id: easy-say-089, level: easy, category: say, text: 'Säg "nej men titta" minst tre gånger under en dag.'}
+  - {id: easy-say-090, level: easy, category: say, text: 'Säg "dags för äventyr" innan ni åker någonstans.'}
+  - {id: easy-say-091, level: easy, category: say, text: 'Säg "hej på dig, potatis" till någon du tycker om.'}
+  - {id: easy-say-092, level: easy, category: say, text: 'Säg "det var en bra fråga" när någon frågar något.'}
+  - {id: easy-say-093, level: easy, category: say, text: 'Säg "jag vill bli astronaut" någon gång under veckan.'}
+  - {id: easy-say-094, level: easy, category: say, text: 'Säg "mmm, det luktar gott" när du kommer in i köket.'}
+  - {id: easy-say-095, level: easy, category: say, text: 'Säg "trollerier" när något försvinner.'}
+  - {id: easy-say-096, level: easy, category: say, text: 'Säg "fint väder för ankor" när det regnar eller är grått.'}
+  - {id: easy-say-097, level: easy, category: say, text: 'Säg "jag ska bli kock när jag blir stor" vid middagen.'}
+  - {id: easy-say-098, level: easy, category: say, text: 'Säg "vad tror du om enhörningar?" till någon.'}
+  - {id: easy-say-099, level: easy, category: say, text: 'Säg "spaghetti" någon gång när ni inte äter spaghetti.'}
+  - {id: easy-say-100, level: easy, category: say, text: 'Säg "puss och kram" när du säger hej då.'}
+  - {id: easy-say-101, level: easy, category: say, text: 'Säg "det var magiskt" om något helt vanligt.'}
+  - {id: easy-say-102, level: easy, category: say, text: 'Säg "ingen fara" minst fem gånger under en dag.'}
+  - {id: easy-say-103, level: easy, category: say, text: 'Säg "en dag ska jag åka till månen" vid frukosten.'}
+  - {id: easy-say-104, level: easy, category: say, text: 'Säg "kan jag få en high five?" till tre personer.'}
+  - {id: easy-say-105, level: easy, category: say, text: 'Säg "tjena tjena mittbena" till någon.'}
+  - {id: easy-say-106, level: easy, category: say, text: 'Säg "hoppas du har en mysig dag" till någon på morgonen.'}
+  - {id: easy-say-107, level: easy, category: say, text: 'Säg "inte en chans!" på skämt när någon frågar något enkelt.'}
+  - {id: easy-say-108, level: easy, category: say, text: 'Säg "jag tycker om gurka" minst två gånger.'}
+  - {id: easy-say-109, level: easy, category: say, text: 'Säg "vilket äventyr" när ni kommer hem från affären.'}
+  - {id: easy-say-110, level: easy, category: say, text: 'Säg "det här är toppen" om något helt vanligt.'}
+  - {id: easy-say-111, level: easy, category: say, text: 'Säg "fem minuter till" när det är dags att göra något.'}
+  - {id: easy-say-112, level: easy, category: say, text: 'Säg "vad heter din favoritdinosaurie?" till någon.'}
+  - {id: easy-say-113, level: easy, category: say, text: 'Säg "ett äpple om dagen håller doktorn borta" när någon äter frukt.'}
+  - {id: easy-say-114, level: easy, category: say, text: 'Säg "kolla, ett stjärnfall" när det är mörkt ute.'}
+  - {id: easy-say-115, level: easy, category: say, text: 'Säg ordet "pyjamas" tre gånger under en dag.'}
+  - {id: easy-say-116, level: easy, category: say, text: 'Säg "plask" när du häller upp något att dricka.'}
+  - {id: easy-say-117, level: easy, category: say, text: 'Säg "jag är på väg" och gå sedan väldigt långsamt.'}
+  - {id: easy-say-118, level: easy, category: say, text: 'Säg "har du sett min osynliga hund?" till någon.'}
+  - {id: easy-say-119, level: easy, category: say, text: 'Säg "pippi" när du ska säga ja.'}
+  - {id: easy-say-120, level: easy, category: say, text: 'Säg "ett litet steg för en människa" när du kliver över en tröskel.'}
+  - {id: easy-say-121, level: easy, category: say, text: 'Säg "vilken bra idé" om någon annans förslag tre gånger.'}
+  - {id: easy-say-122, level: easy, category: say, text: 'Säg "ja, frun" eller "ja, herrn" när någon ber dig om något.'}
+  - {id: easy-say-123, level: easy, category: say, text: 'Säg "nu har jag fattat" efter att någon förklarat något.'}
+  - {id: easy-say-124, level: easy, category: say, text: 'Säg "hej sköldpadda" till den som kommer sist.'}
+  - {id: easy-say-125, level: easy, category: say, text: 'Säg "jag har en hemlig superkraft" och säg sedan att det är att äta glass snabbt.'}
+  - {id: easy-say-126, level: easy, category: say, text: 'Säg "det är ju helt otroligt" om vädret.'}
+  - {id: easy-say-127, level: easy, category: say, text: 'Säg "vem vill spela ett spel?" minst två gånger.'}
+  - {id: easy-say-128, level: easy, category: say, text: 'Säg "jag är så stolt över dig" till någon som gjort något litet.'}
+  - {id: easy-say-129, level: easy, category: say, text: 'Säg "smörgåsbord" någon gång under dagen.'}
+  - {id: easy-say-130, level: easy, category: say, text: 'Säg "vad är ditt favoritdjur?" till tre personer.'}
+  - {id: easy-say-131, level: easy, category: say, text: 'Säg "jag har bestämt mig" innan du väljer något enkelt.'}
+  - {id: easy-say-132, level: easy, category: say, text: 'Säg "zoom!" när du springer någonstans.'}
+  - {id: easy-say-133, level: easy, category: say, text: 'Säg "det är min tur" när du ska göra något tråkigt, som att diska.'}
+  - {id: easy-say-134, level: easy, category: say, text: 'Säg "jag gillar dig" till någon i familjen varje dag.'}
+  - {id: easy-say-135, level: easy, category: say, text: 'Säg "bra gjort, kompis" till tre personer.'}
+  - {id: easy-say-136, level: easy, category: say, text: 'Säg "kolla vad jag hittade" och visa något helt vanligt.'}
+  - {id: easy-say-137, level: easy, category: say, text: 'Säg "det här blir kul" innan du gör läxor eller städar.'}
+  - {id: easy-say-138, level: easy, category: say, text: 'Säg "brrr" när du tar något ur kylskåpet.'}
+  - {id: easy-say-139, level: easy, category: say, text: 'Säg "vilken härlig dag" även om det regnar.'}
+  - {id: easy-say-140, level: easy, category: say, text: 'Säg "jag har tänkt på en sak" och berätta något roligt.'}
+  - {id: easy-say-141, level: easy, category: say, text: 'Säg "är det fredag i dag?" på en dag som inte är fredag.'}
+  - {id: easy-say-142, level: easy, category: say, text: 'Säg "jag är en tiger" och ryt lite när du blir glad.'}
+  - {id: easy-say-143, level: easy, category: say, text: 'Säg "jag vet ett skämt" och berätta ett skämt varje dag.'}
+  - {id: easy-say-144, level: easy, category: say, text: 'Säg "skönt" när du sätter på dig strumpor.'}
+  - {id: easy-say-145, level: easy, category: say, text: 'Säg "hej igen" till någon du nyss pratade med.'}
+  - {id: easy-say-146, level: easy, category: say, text: 'Säg "kan vi äta tacos?" minst två gånger under veckan.'}
+  - {id: easy-say-147, level: easy, category: say, text: 'Säg "hå hå hå" som en tomte när du skrattar.'}
+  - {id: easy-say-148, level: easy, category: say, text: 'Säg "absolut" i stället för "ja" under en hel dag.'}
+  - {id: easy-say-149, level: easy, category: say, text: 'Säg "det var som tusan" när du blir förvånad.'}
+  - {id: easy-say-150, level: easy, category: say, text: 'Säg "jag har en fjäril i magen" när du är glad.'}
+  - {id: easy-say-151, level: easy, category: say, text: 'Säg "vad gör du, kompis?" till någon som sitter still.'}
+  - {id: easy-say-152, level: easy, category: say, text: 'Säg "titta, jag kan blinka" och blinka med ett öga.'}
+  - {id: easy-say-153, level: easy, category: say, text: 'Säg "en dag ska jag bli kung" eller "en dag ska jag bli drottning" vid maten.'}
+  - {id: easy-say-154, level: easy, category: say, text: 'Säg "plums" när du hoppar ner från något.'}
+  - {id: easy-say-155, level: easy, category: say, text: 'Säg "jag är glad som en lärka" när någon frågar hur du mår.'}
+  - {id: easy-say-156, level: easy, category: say, text: 'Säg "skumtomte" någon gång i ett samtal.'}
+  - {id: easy-say-157, level: easy, category: say, text: 'Säg "vad tycker du om pirater?" till någon.'}
+  - {id: easy-say-158, level: easy, category: say, text: 'Säg "fräscht" när du har tvättat händerna.'}
+  - {id: easy-say-159, level: easy, category: say, text: 'Säg "ha det gött" när någon går.'}
+  - {id: easy-say-160, level: easy, category: say, text: 'Säg "jag vann!" när du blir klar först med något.'}
+  - {id: easy-say-161, level: easy, category: say, text: 'Säg "lagom" om allt du äter under en måltid.'}
+  - {id: easy-say-162, level: easy, category: say, text: 'Säg "ingen kan stoppa mig nu" när du tar på dig skorna.'}
+  - {id: easy-say-163, level: easy, category: say, text: 'Säg "jag är en superhjälte" när du hjälper till med något.'}
+  - {id: easy-say-164, level: easy, category: say, text: 'Säg "vilken tur att du finns" till någon.'}
+  - {id: easy-say-165, level: easy, category: say, text: 'Säg "det är bra för hjärnan" om något du gör.'}
+  - {id: easy-say-166, level: easy, category: say, text: 'Säg "kram!" och ge någon en kram.'}
+  - {id: easy-say-167, level: easy, category: say, text: 'Säg "jag tycker det är dags för en paus" minst två gånger.'}
+  - {id: easy-say-168, level: easy, category: say, text: 'Säg "ett hemligt ord är... morot" och skratta.'}
+  - {id: easy-say-169, level: easy, category: say, text: 'Säg "vad är det för dag i dag?" till tre olika personer.'}
+  - {id: easy-say-170, level: easy, category: say, text: 'Säg "tack, du är snäll" till någon som ger dig något.'}
+  - {id: easy-say-171, level: easy, category: say, text: 'Säg "nu blir det fart" när ni ska åka bil.'}
+  - {id: easy-say-172, level: easy, category: say, text: 'Säg "fy vad gott" om något du tycker om.'}
+  - {id: easy-say-173, level: easy, category: say, text: 'Säg "jag längtar till sommaren" någon gång under dagen.'}
+  - {id: easy-say-174, level: easy, category: say, text: 'Säg "vilket skratt" när någon skrattar.'}
+  - {id: easy-say-175, level: easy, category: say, text: 'Säg "här kommer jag" när du kommer in i ett rum.'}
+  - {id: easy-say-176, level: easy, category: say, text: 'Säg "minsann" minst tre gånger under en dag.'}
+  - {id: easy-say-177, level: easy, category: say, text: 'Säg "hur många ben har en spindel?" till någon.'}
+  - {id: easy-say-178, level: easy, category: say, text: 'Säg "jag är redo för allt" på morgonen.'}
+  - {id: easy-say-179, level: easy, category: say, text: 'Säg ordet "krokodil" i ett samtal om något helt annat.'}
+  - {id: easy-say-180, level: easy, category: say, text: 'Säg "vad vill du bli när du blir stor?" till en vuxen.'}
+  - {id: easy-say-181, level: easy, category: say, text: 'Säg "fantastico" när du tycker något är bra.'}
+  - {id: easy-say-182, level: easy, category: say, text: 'Säg "jag gillar när det är mysigt" någon gång under kvällen.'}
+  - {id: easy-say-183, level: easy, category: say, text: 'Säg "puh, vilken dag" när du kommer hem.'}
+  - {id: easy-say-184, level: easy, category: say, text: 'Säg "nu ska vi se" innan du gör något.'}
+  - {id: easy-say-185, level: easy, category: say, text: 'Säg "det är en bra dag för glass" oavsett väder.'}
+  - {id: easy-say-186, level: easy, category: say, text: 'Säg "jag har tappat min fantasi" och låtsas leta efter den.'}
+  - {id: easy-say-187, level: easy, category: say, text: 'Säg "är du en robot?" till någon på skämt.'}
+  - {id: easy-say-188, level: easy, category: say, text: 'Säg "ett, två, tre, ost!" när någon tar ett foto, eller låtsas ta ett.'}
+  - {id: easy-say-189, level: easy, category: say, text: 'Säg "jag är världens bästa på att borsta tänderna" på kvällen.'}
+  - {id: easy-say-190, level: easy, category: say, text: 'Säg "vilken härlig lukt" när ni går ut.'}
+  - {id: easy-say-191, level: easy, category: say, text: 'Säg "en gång i tiden" när du berättar något.'}
+  - {id: easy-say-192, level: easy, category: say, text: 'Säg "jag tycker om bokstaven F" någon gång under dagen.'}
+  - {id: easy-say-193, level: easy, category: say, text: 'Säg "vad heter du i efternamn?" till någon du redan känner.'}
+  - {id: easy-say-194, level: easy, category: say, text: 'Säg "kan vi gå till månen i dag?" till en vuxen.'}
+  - {id: easy-say-195, level: easy, category: say, text: 'Säg "hejsan svejsan" till minst tre personer.'}
+  - {id: easy-say-196, level: easy, category: say, text: 'Säg "lilla gumman" eller "lilla gubben" till en vuxen.'}
+  - {id: easy-say-197, level: easy, category: say, text: 'Säg "det känns som en söndag" en dag som inte är söndag.'}
+  - {id: easy-say-198, level: easy, category: say, text: 'Säg "jag är kungen av soffan" när du sitter i soffan.'}
+  - {id: easy-say-199, level: easy, category: say, text: 'Säg "korv med bröd" någon gång när ni inte äter det.'}
+  - {id: easy-say-200, level: easy, category: say, text: 'Säg "ha en fin kväll" till alla när du ska sova.'}
+
+  # Lätt, Göra något
+  - {id: easy-do-001, level: easy, category: do, text: 'Ge någon en high five utan att säga varför.'}
+  - {id: easy-do-002, level: easy, category: do, text: 'Hoppa på ett ben genom ett rum minst tre gånger.'}
+  - {id: easy-do-003, level: easy, category: do, text: 'Gör en vinkande hälsning med båda händerna till någon varje morgon.'}
+  - {id: easy-do-004, level: easy, category: do, text: 'Blinka åt någon tre gånger under en dag.'}
+  - {id: easy-do-005, level: easy, category: do, text: 'Klappa händerna två gånger innan du sätter dig vid bordet.'}
+  - {id: easy-do-006, level: easy, category: do, text: 'Gå baklänges genom en dörr minst tre gånger.'}
+  - {id: easy-do-007, level: easy, category: do, text: 'Ha på dig strumpor i olika färger en hel dag.'}
+  - {id: easy-do-008, level: easy, category: do, text: 'Rita en liten stjärna på en lapp och lägg den på någons kudde.'}
+  - {id: easy-do-009, level: easy, category: do, text: 'Ställ en sko på fel fot i hallen, och flytta tillbaka den senare.'}
+  - {id: easy-do-010, level: easy, category: do, text: 'Gör en liten dans när du hör musik.'}
+  - {id: easy-do-011, level: easy, category: do, text: 'Säg ingenting och gör en tumme upp när någon frågar om något är bra.'}
+  - {id: easy-do-012, level: easy, category: do, text: 'Ge någon en kram när de minst anar det.'}
+  - {id: easy-do-013, level: easy, category: do, text: 'Snurra ett varv innan du sätter dig på en stol.'}
+  - {id: easy-do-014, level: easy, category: do, text: 'Gå på tå genom köket varje gång du går där.'}
+  - {id: easy-do-015, level: easy, category: do, text: 'Lägg en leksak på ett ovanligt ställe så att någon hittar den.'}
+  - {id: easy-do-016, level: easy, category: do, text: 'Ät din mat med vänster hand under en måltid.'}
+  - {id: easy-do-017, level: easy, category: do, text: 'Rita en glad gubbe och sätt upp den på kylskåpet.'}
+  - {id: easy-do-018, level: easy, category: do, text: 'Göm en liten lapp med ett hjärta i någons sko.'}
+  - {id: easy-do-019, level: easy, category: do, text: 'Vinka till en bil eller buss som åker förbi.'}
+  - {id: easy-do-020, level: easy, category: do, text: 'Skratta högt varje gång någon säger ordet "mat".'}
+  - {id: easy-do-021, level: easy, category: do, text: 'Ha en mössa på dig inomhus en stund.'}
+  - {id: easy-do-022, level: easy, category: do, text: 'Bygg ett litet torn av tre saker på bordet.'}
+  - {id: easy-do-023, level: easy, category: do, text: 'Duka fram en extra gaffel vid middagen.'}
+  - {id: easy-do-024, level: easy, category: do, text: 'Gör en kullerbytta eller hjulning när någon ser.'}
+  - {id: easy-do-025, level: easy, category: do, text: 'Ställ ett gosedjur på en ny plats i rummet varje dag.'}
+  - {id: easy-do-026, level: easy, category: do, text: 'Gör grimaser i spegeln när någon annan också tittar.'}
+  - {id: easy-do-027, level: easy, category: do, text: 'Sjung en sång tyst för dig själv när du äter.'}
+  - {id: easy-do-028, level: easy, category: do, text: 'Krama ett träd när ni är ute.'}
+  - {id: easy-do-029, level: easy, category: do, text: 'Lägg ditt bestick i kors på tallriken när du är klar.'}
+  - {id: easy-do-030, level: easy, category: do, text: 'Hoppa jämfota över en tröskel varje gång.'}
+  - {id: easy-do-031, level: easy, category: do, text: 'Säg tack med en bugning eller nigning.'}
+  - {id: easy-do-032, level: easy, category: do, text: 'Ge någon en ritad teckning som present.'}
+  - {id: easy-do-033, level: easy, category: do, text: 'Gå som en pingvin någon gång under dagen.'}
+  - {id: easy-do-034, level: easy, category: do, text: 'Klappa en kudde innan du sätter dig i soffan.'}
+  - {id: easy-do-035, level: easy, category: do, text: 'Visa tummen upp till alla vid frukosten.'}
+  - {id: easy-do-036, level: easy, category: do, text: 'Ha en penna bakom örat en hel förmiddag.'}
+  - {id: easy-do-037, level: easy, category: do, text: 'Låtsas ta en bild med händerna av något fint.'}
+  - {id: easy-do-038, level: easy, category: do, text: 'Visla eller nynna en låt när du går i trappan.'}
+  - {id: easy-do-039, level: easy, category: do, text: 'Sätt en lapp med "Hej!" på badrumsspegeln.'}
+  - {id: easy-do-040, level: easy, category: do, text: 'Plocka upp något från golvet åt någon tre gånger.'}
+  - {id: easy-do-041, level: easy, category: do, text: 'Rör vid näsan varje gång någon säger ditt namn.'}
+  - {id: easy-do-042, level: easy, category: do, text: 'Gör en armhävning eller ett situps innan du borstar tänderna.'}
+  - {id: easy-do-043, level: easy, category: do, text: 'Ställ dig på ett ben när du borstar tänderna.'}
+  - {id: easy-do-044, level: easy, category: do, text: 'Gör ett hjärta med händerna till någon.'}
+  - {id: easy-do-045, level: easy, category: do, text: 'Låtsas att golvet är lava och hoppa över mattan.'}
+  - {id: easy-do-046, level: easy, category: do, text: 'Torka av bordet utan att någon ber dig.'}
+  - {id: easy-do-047, level: easy, category: do, text: 'Sätt dig på en annan plats vid bordet än vanligt.'}
+  - {id: easy-do-048, level: easy, category: do, text: 'Ta med dig ett gosedjur till middagsbordet.'}
+  - {id: easy-do-049, level: easy, category: do, text: 'Gör en liten vink till dig själv i spegeln.'}
+  - {id: easy-do-050, level: easy, category: do, text: 'Hjälp till att duka utan att bli tillfrågad.'}
+  - {id: easy-do-051, level: easy, category: do, text: 'Byt plats på två saker i kylskåpet.'}
+  - {id: easy-do-052, level: easy, category: do, text: 'Ha håret på ett nytt sätt en dag.'}
+  - {id: easy-do-053, level: easy, category: do, text: 'Knacka tre gånger på bordet innan du börjar äta.'}
+  - {id: easy-do-054, level: easy, category: do, text: 'Låtsas att du är en robot när du går till sängen.'}
+  - {id: easy-do-055, level: easy, category: do, text: 'Ge någon en klapp på axeln och säg ingenting.'}
+  - {id: easy-do-056, level: easy, category: do, text: 'Gör en stjärnhopp när du går in i ditt rum.'}
+  - {id: easy-do-057, level: easy, category: do, text: 'Skriv ditt namn baklänges på en lapp och lämna den på bordet.'}
+  - {id: easy-do-058, level: easy, category: do, text: 'Lägg en sten eller kotte du hittat ute på någons plats.'}
+  - {id: easy-do-059, level: easy, category: do, text: 'Vik ett pappersplan och låt det flyga i hallen.'}
+  - {id: easy-do-060, level: easy, category: do, text: 'Ha på dig en tröja ut och in en stund.'}
+  - {id: easy-do-061, level: easy, category: do, text: 'Vinka med båda händerna och le stort till någon genom ett fönster.'}
+  - {id: easy-do-062, level: easy, category: do, text: 'Ta en extra stor tugga och tugga väldigt långsamt.'}
+  - {id: easy-do-063, level: easy, category: do, text: 'Gör en ballerinasnurr i köket.'}
+  - {id: easy-do-064, level: easy, category: do, text: 'Gå runt bordet ett varv innan du sätter dig.'}
+  - {id: easy-do-065, level: easy, category: do, text: 'Ge någon en blomma eller ett löv du har hittat.'}
+  - {id: easy-do-066, level: easy, category: do, text: 'Peka på taket när någon frågar var något är.'}
+  - {id: easy-do-067, level: easy, category: do, text: 'Nicka varje gång någon säger "ja".'}
+  - {id: easy-do-068, level: easy, category: do, text: 'Rita en katt på en servett.'}
+  - {id: easy-do-069, level: easy, category: do, text: 'Bär två olika vantar en dag.'}
+  - {id: easy-do-070, level: easy, category: do, text: 'Krama ditt gosedjur när någon ser.'}
+  - {id: easy-do-071, level: easy, category: do, text: 'Ställ alla skor i hallen i en rak rad.'}
+  - {id: easy-do-072, level: easy, category: do, text: 'Låtsas att du har en osynlig hund och klappa den.'}
+  - {id: easy-do-073, level: easy, category: do, text: 'Applådera när någon kommer in i köket.'}
+  - {id: easy-do-074, level: easy, category: do, text: 'Blunda och räkna till fem innan du öppnar kylskåpet.'}
+  - {id: easy-do-075, level: easy, category: do, text: 'Gör en snöängel på golvet eller i sängen.'}
+  - {id: easy-do-076, level: easy, category: do, text: 'Hjälp någon att ta på sig jackan.'}
+  - {id: easy-do-077, level: easy, category: do, text: 'Ge din tallrik till någon och säg "varsågod" som en servitör.'}
+  - {id: easy-do-078, level: easy, category: do, text: 'Släck en lampa som någon har glömt.'}
+  - {id: easy-do-079, level: easy, category: do, text: 'Ha en sked i bröstfickan en hel måltid.'}
+  - {id: easy-do-080, level: easy, category: do, text: 'Gör en liten bugning när du lämnar bordet.'}
+  - {id: easy-do-081, level: easy, category: do, text: 'Vifta med fingrarna som en spindel när du pratar.'}
+  - {id: easy-do-082, level: easy, category: do, text: 'Sitt på golvet i stället för i soffan när ni tittar på tv.'}
+  - {id: easy-do-083, level: easy, category: do, text: 'Lägg en servett på huvudet en stund.'}
+  - {id: easy-do-084, level: easy, category: do, text: 'Spring på stället i tio sekunder innan du äter.'}
+  - {id: easy-do-085, level: easy, category: do, text: 'Ge någon ett finger-hjärta.'}
+  - {id: easy-do-086, level: easy, category: do, text: 'Ta på dig solglasögon inomhus en stund.'}
+  - {id: easy-do-087, level: easy, category: do, text: 'Skriv ett hemligt meddelande med hemlig kod och lämna det åt någon.'}
+  - {id: easy-do-088, level: easy, category: do, text: 'Gör en hälsning som en pirat med handen över ögat.'}
+  - {id: easy-do-089, level: easy, category: do, text: 'Häll upp vatten åt någon annan vid bordet.'}
+  - {id: easy-do-090, level: easy, category: do, text: 'Viska "hej" i någons öra.'}
+  - {id: easy-do-091, level: easy, category: do, text: 'Lägg en liten present, som en ritad bild, under någons kudde.'}
+  - {id: easy-do-092, level: easy, category: do, text: 'Sitt med benen i kors på stolen när du äter.'}
+  - {id: easy-do-093, level: easy, category: do, text: 'Gör en vågrörelse med armen när någon kommer.'}
+  - {id: easy-do-094, level: easy, category: do, text: 'Bygg en koja av kuddar.'}
+  - {id: easy-do-095, level: easy, category: do, text: 'Ta trappan två steg i taget, om det är säkert.'}
+  - {id: easy-do-096, level: easy, category: do, text: 'Gör ett ansikte med frukten på din tallrik.'}
+  - {id: easy-do-097, level: easy, category: do, text: 'Låtsas att du är en katt och spinn lite.'}
+  - {id: easy-do-098, level: easy, category: do, text: 'Klappa någon försiktigt på huvudet.'}
+  - {id: easy-do-099, level: easy, category: do, text: 'Lägg dina strumpor i tvätten på en gång.'}
+  - {id: easy-do-100, level: easy, category: do, text: 'Gå till ditt rum som en krabba, i sidled.'}
+  - {id: easy-do-101, level: easy, category: do, text: 'Ha en klädnypa fast på tröjan en hel dag.'}
+  - {id: easy-do-102, level: easy, category: do, text: 'Hälsa med armbågen i stället för med handen.'}
+  - {id: easy-do-103, level: easy, category: do, text: 'Rita ett solsken på en lapp och ge den till någon som är trött.'}
+  - {id: easy-do-104, level: easy, category: do, text: 'Plocka undan efter någon annan.'}
+  - {id: easy-do-105, level: easy, category: do, text: 'Ta en selfie med en familjemedlem.'}
+  - {id: easy-do-106, level: easy, category: do, text: 'Gå in i ett rum och direkt ut igen, tre gånger samma dag.'}
+  - {id: easy-do-107, level: easy, category: do, text: 'Byt ut din vanliga mugg mot en annan.'}
+  - {id: easy-do-108, level: easy, category: do, text: 'Ha en gaffel och sked i fel händer när du äter.'}
+  - {id: easy-do-109, level: easy, category: do, text: 'Ge någon en tumme upp varje gång de pratar med dig i fem minuter.'}
+  - {id: easy-do-110, level: easy, category: do, text: 'Lägg en filt över någon som sitter i soffan.'}
+  - {id: easy-do-111, level: easy, category: do, text: 'Ställ fram ett glas vatten åt någon innan de ber om det.'}
+  - {id: easy-do-112, level: easy, category: do, text: 'Gör tre hopp innan du går ut genom ytterdörren.'}
+  - {id: easy-do-113, level: easy, category: do, text: 'Lägg ett äpple eller en banan på någons plats.'}
+  - {id: easy-do-114, level: easy, category: do, text: 'Tvätta händerna och sjung en hel sång medan du gör det.'}
+  - {id: easy-do-115, level: easy, category: do, text: 'Gör ett pappershjärta och ge bort det.'}
+  - {id: easy-do-116, level: easy, category: do, text: 'Gör mössa av en papperspåse eller tidning.'}
+  - {id: easy-do-117, level: easy, category: do, text: 'Ta en annan väg än vanligt till ditt rum.'}
+  - {id: easy-do-118, level: easy, category: do, text: 'Vinka hej då till kylskåpet när du stänger det.'}
+  - {id: easy-do-119, level: easy, category: do, text: 'Rita en karta över ditt rum och visa någon.'}
+  - {id: easy-do-120, level: easy, category: do, text: 'Låtsas att du flyger som ett flygplan genom hallen.'}
+  - {id: easy-do-121, level: easy, category: do, text: 'Lägg alla kuddar i soffan i en hög.'}
+  - {id: easy-do-122, level: easy, category: do, text: 'Göm en liten sak och ge någon ledtrådar för att hitta den.'}
+  - {id: easy-do-123, level: easy, category: do, text: 'Ge någon en massage på axlarna i tio sekunder.'}
+  - {id: easy-do-124, level: easy, category: do, text: 'Sitt på händerna en hel minut vid matbordet.'}
+  - {id: easy-do-125, level: easy, category: do, text: 'Blås en såpbubbla eller låtsas blåsa en.'}
+  - {id: easy-do-126, level: easy, category: do, text: 'Bär något rött varje dag.'}
+  - {id: easy-do-127, level: easy, category: do, text: 'Gör en ny frisyr på ett gosedjur.'}
+  - {id: easy-do-128, level: easy, category: do, text: 'Säg god natt till alla dina gosedjur högt.'}
+  - {id: easy-do-129, level: easy, category: do, text: 'Ta med en bok och läs en sida högt för någon.'}
+  - {id: easy-do-130, level: easy, category: do, text: 'Ge alla i familjen en kram före läggdags.'}
+  - {id: easy-do-131, level: easy, category: do, text: 'Skaka hand med någon som en vuxen affärsman.'}
+  - {id: easy-do-132, level: easy, category: do, text: 'Gör ett ljud som en elefant när du blåser näsan.'}
+  - {id: easy-do-133, level: easy, category: do, text: 'Stå på tå när du dricker.'}
+  - {id: easy-do-134, level: easy, category: do, text: 'Rita en blomma på din hand med en tuschpenna som går att tvätta bort.'}
+  - {id: easy-do-135, level: easy, category: do, text: 'Lägg en lapp med ett skämt i någons jacka.'}
+  - {id: easy-do-136, level: easy, category: do, text: 'Ta tre sorters frukt till mellanmål.'}
+  - {id: easy-do-137, level: easy, category: do, text: 'Gör ett pappersflygplan och skriv ditt namn på det.'}
+  - {id: easy-do-138, level: easy, category: do, text: 'Låtsas att du snubblar och säg "hoppsan".'}
+  - {id: easy-do-139, level: easy, category: do, text: 'Ha på dig en halsduk inomhus en stund.'}
+  - {id: easy-do-140, level: easy, category: do, text: 'Gör en gubbe av sugrör eller tandpetare.'}
+  - {id: easy-do-141, level: easy, category: do, text: 'Låtsas spela gitarr när du hör musik.'}
+  - {id: easy-do-142, level: easy, category: do, text: 'Klappa takten när någon pratar.'}
+  - {id: easy-do-143, level: easy, category: do, text: 'Gör tio hopp med hopprep eller låtsashopprep.'}
+  - {id: easy-do-144, level: easy, category: do, text: 'Torka av ett fönster eller en spegel.'}
+  - {id: easy-do-145, level: easy, category: do, text: 'Vattna en blomma.'}
+  - {id: easy-do-146, level: easy, category: do, text: 'Sitt på en annan stol än vanligt när ni tittar på film.'}
+  - {id: easy-do-147, level: easy, category: do, text: 'Ha på dig en keps bak och fram.'}
+  - {id: easy-do-148, level: easy, category: do, text: 'Gör en hemlig handskakning med någon.'}
+  - {id: easy-do-149, level: easy, category: do, text: 'Rita ett hjärta i imman på en spegel.'}
+  - {id: easy-do-150, level: easy, category: do, text: 'Vik ihop någons kläder åt dem.'}
+  - {id: easy-do-151, level: easy, category: do, text: 'Lägg upp en klubba eller godis åt någon som tack.'}
+  - {id: easy-do-152, level: easy, category: do, text: 'Låtsas att du dirigerar en orkester när musiken spelar.'}
+  - {id: easy-do-153, level: easy, category: do, text: 'Hoppa som en kanin i tre hopp.'}
+  - {id: easy-do-154, level: easy, category: do, text: 'Ge någon en lapp där det står "Du är bäst".'}
+  - {id: easy-do-155, level: easy, category: do, text: 'Häll mjölk eller vatten åt alla vid bordet.'}
+  - {id: easy-do-156, level: easy, category: do, text: 'Ha på dig ett armband eller halsband som du gjort själv.'}
+  - {id: easy-do-157, level: easy, category: do, text: 'Rita en bild av den som sitter mittemot dig.'}
+  - {id: easy-do-158, level: easy, category: do, text: 'Gör en ninjarörelse när du går genom en dörr.'}
+  - {id: easy-do-159, level: easy, category: do, text: 'Sätt fram någons tofflor vid dörren.'}
+  - {id: easy-do-160, level: easy, category: do, text: 'Ta din mugg i båda händerna som om den vore väldigt varm.'}
+  - {id: easy-do-161, level: easy, category: do, text: 'Gör en tumme upp till en okänd hund du ser.'}
+  - {id: easy-do-162, level: easy, category: do, text: 'Ta en bild på en rolig sak och visa någon.'}
+  - {id: easy-do-163, level: easy, category: do, text: 'Gör en glasögon-gest med fingrarna och titta på någon.'}
+  - {id: easy-do-164, level: easy, category: do, text: 'Hjälp till att bära in matkassar.'}
+  - {id: easy-do-165, level: easy, category: do, text: 'Ha ett gosedjur i jackan när ni går ut.'}
+  - {id: easy-do-166, level: easy, category: do, text: 'Flytta en stol en liten bit varje dag.'}
+  - {id: easy-do-167, level: easy, category: do, text: 'Bygg något av Lego och ställ det på bordet.'}
+  - {id: easy-do-168, level: easy, category: do, text: 'Gör en snögubbe eller sandfigur när ni är ute.'}
+  - {id: easy-do-169, level: easy, category: do, text: 'Klappa dig själv på magen efter maten.'}
+  - {id: easy-do-170, level: easy, category: do, text: 'Ge någon ett nytt smeknamn och använd det hela dagen.'}
+  - {id: easy-do-171, level: easy, category: do, text: 'Ta av dig en sko och gå med bara en sko en stund.'}
+  - {id: easy-do-172, level: easy, category: do, text: 'Lägg en sten i någons ficka.'}
+  - {id: easy-do-173, level: easy, category: do, text: 'Gör en liten teater med två gosedjur för någon.'}
+  - {id: easy-do-174, level: easy, category: do, text: 'Rita en regnbåge och sätt upp den på dörren.'}
+  - {id: easy-do-175, level: easy, category: do, text: 'Sätt dig i skräddarställning på en stol.'}
+  - {id: easy-do-176, level: easy, category: do, text: 'Ta två tandborstar, en i varje hand, och låtsas borsta.'}
+  - {id: easy-do-177, level: easy, category: do, text: 'Lyft på en kudde och titta under den varje gång du sätter dig.'}
+  - {id: easy-do-178, level: easy, category: do, text: 'Gör en kungakrona av papper och bär den vid middagen.'}
+  - {id: easy-do-179, level: easy, category: do, text: 'Hälsa på grannens katt eller hund.'}
+  - {id: easy-do-180, level: easy, category: do, text: 'Skriv "HEJ" med pinnar eller stenar ute.'}
+  - {id: easy-do-181, level: easy, category: do, text: 'Låtsas att du är en staty i tio sekunder när någon tittar.'}
+  - {id: easy-do-182, level: easy, category: do, text: 'Gör ett pussel med någon.'}
+  - {id: easy-do-183, level: easy, category: do, text: 'Fyll på toalettpapper utan att någon ber dig.'}
+  - {id: easy-do-184, level: easy, category: do, text: 'Gör en "vågen" med armarna när någon gör något bra.'}
+  - {id: easy-do-185, level: easy, category: do, text: 'Ta en sked glass, eller låtsas, och säg "mmm" länge.'}
+  - {id: easy-do-186, level: easy, category: do, text: 'Tejpa fast en liten lapp under bordet.'}
+  - {id: easy-do-187, level: easy, category: do, text: 'Ha på dig något randigt en hel dag.'}
+  - {id: easy-do-188, level: easy, category: do, text: 'Knacka på en dörr innan du går in, även när den är öppen.'}
+  - {id: easy-do-189, level: easy, category: do, text: 'Ge någon ett glas mjölk med ett sugrör.'}
+  - {id: easy-do-190, level: easy, category: do, text: 'Gör ett hopp varje gång du hör ordet "hej".'}
+  - {id: easy-do-191, level: easy, category: do, text: 'Sätt en kudde på huvudet och gå några steg.'}
+  - {id: easy-do-192, level: easy, category: do, text: 'Gör en paus och lyssna efter fåglar när ni är ute.'}
+  - {id: easy-do-193, level: easy, category: do, text: 'Ställ en liten leksak på någons tallrik.'}
+  - {id: easy-do-194, level: easy, category: do, text: 'Gör en tumme upp och blinka samtidigt.'}
+  - {id: easy-do-195, level: easy, category: do, text: 'Gör tre armcirklar varje gång du reser dig.'}
+  - {id: easy-do-196, level: easy, category: do, text: 'Låtsas att du är en sköldpadda och kryp in under en filt.'}
+  - {id: easy-do-197, level: easy, category: do, text: 'Säg inget under en hel måltid utan visa allt med tecken.'}
+  - {id: easy-do-198, level: easy, category: do, text: 'Bär en ryggsäck inomhus en stund.'}
+  - {id: easy-do-199, level: easy, category: do, text: 'Låtsas att du tappat något och leta under bordet.'}
+  - {id: easy-do-200, level: easy, category: do, text: 'Gör ett fotavtryck i snö, sand eller mjöl och visa någon.'}
+
+  # Medel, Säga något
+  - {id: medium-say-001, level: medium, category: say, text: 'Använd ordet "fenomenalt" i fem olika samtal.'}
+  - {id: medium-say-002, level: medium, category: say, text: 'Säg "som min mormor brukade säga" och hitta på ett ordspråk.'}
+  - {id: medium-say-003, level: medium, category: say, text: 'Fråga tre personer vilken superkraft de skulle välja.'}
+  - {id: medium-say-004, level: medium, category: say, text: 'Säg "intressant, berätta mer" varje gång någon nämner jobbet eller skolan.'}
+  - {id: medium-say-005, level: medium, category: say, text: 'Citera en film utan att säga att det är ett citat, minst tre gånger.'}
+  - {id: medium-say-006, level: medium, category: say, text: 'Börja tre meningar under en dag med "Ärligt talat".'}
+  - {id: medium-say-007, level: medium, category: say, text: 'Säg "det påminner mig om en gång i Norrland" och berätta en kort historia.'}
+  - {id: medium-say-008, level: medium, category: say, text: 'Fråga någon vad deras perfekta söndag skulle innehålla.'}
+  - {id: medium-say-009, level: medium, category: say, text: 'Säg "enligt forskningen" innan du säger något självklart.'}
+  - {id: medium-say-010, level: medium, category: say, text: 'Använd ordet "definitivt" som svar på alla ja-frågor under en dag.'}
+  - {id: medium-say-011, level: medium, category: say, text: 'Föreslå att ni borde skaffa en alpacka.'}
+  - {id: medium-say-012, level: medium, category: say, text: 'Säg att du har börjat gilla en maträtt som du tidigare ogillat.'}
+  - {id: medium-say-013, level: medium, category: say, text: 'Nämn vädret i varje samtal du har under en dag.'}
+  - {id: medium-say-014, level: medium, category: say, text: 'Fråga tre personer om deras första minne.'}
+  - {id: medium-say-015, level: medium, category: say, text: 'Säg "på tal om ingenting" och byt sedan ämne.'}
+  - {id: medium-say-016, level: medium, category: say, text: 'Kalla någon "chefen" hela dagen.'}
+  - {id: medium-say-017, level: medium, category: say, text: 'Säg "det är ju typiskt" om något som inte alls är typiskt.'}
+  - {id: medium-say-018, level: medium, category: say, text: 'Ge någon en komplimang för deras skor.'}
+  - {id: medium-say-019, level: medium, category: say, text: 'Säg "jag har läst om det" om ett ämne som kommer upp.'}
+  - {id: medium-say-020, level: medium, category: say, text: 'Använd ett ord på engelska i varje mening i fem minuter.'}
+  - {id: medium-say-021, level: medium, category: say, text: 'Säg "precis min tanke" när någon föreslår något.'}
+  - {id: medium-say-022, level: medium, category: say, text: 'Fråga någon vilket djur de tror att de var i ett tidigare liv.'}
+  - {id: medium-say-023, level: medium, category: say, text: 'Berätta om en dröm du hade, som du hittat på.'}
+  - {id: medium-say-024, level: medium, category: say, text: 'Påstå att du har sett en älg i närheten.'}
+  - {id: medium-say-025, level: medium, category: say, text: 'Säg "vi får se vad framtiden har att erbjuda" vid ett vardagligt beslut.'}
+  - {id: medium-say-026, level: medium, category: say, text: 'Säg "mitt hjärta säger ja, men magen säger nej" om något.'}
+  - {id: medium-say-027, level: medium, category: say, text: 'Fråga någon vad deras favoritbokstav är.'}
+  - {id: medium-say-028, level: medium, category: say, text: 'Säg att du funderar på att börja med ett nytt instrument.'}
+  - {id: medium-say-029, level: medium, category: say, text: 'Avsluta tre samtal med "över och ut".'}
+  - {id: medium-say-030, level: medium, category: say, text: 'Säg "jag är helt med dig" minst fem gånger.'}
+  - {id: medium-say-031, level: medium, category: say, text: 'Föreslå en gemensam aktivitet som ingen har gjort förut.'}
+  - {id: medium-say-032, level: medium, category: say, text: 'Använd ordet "episkt" om något väldigt vardagligt.'}
+  - {id: medium-say-033, level: medium, category: say, text: 'Säg att du har ett nytt favoritord och berätta vilket.'}
+  - {id: medium-say-034, level: medium, category: say, text: 'Fråga någon om de tror på spöken.'}
+  - {id: medium-say-035, level: medium, category: say, text: 'Påstå att du har hört att det ska bli storm i helgen.'}
+  - {id: medium-say-036, level: medium, category: say, text: 'Säg "det är min nya livsfilosofi" om något helt vardagligt.'}
+  - {id: medium-say-037, level: medium, category: say, text: 'Härma en känd persons sätt att prata i en mening.'}
+  - {id: medium-say-038, level: medium, category: say, text: 'Säg "jag har en teori" och berätta en rolig teori om något vardagligt.'}
+  - {id: medium-say-039, level: medium, category: say, text: 'Kalla soffan för "möbeln" hela dagen.'}
+  - {id: medium-say-040, level: medium, category: say, text: 'Säg "det vore något för en podd" om ett samtalsämne.'}
+  - {id: medium-say-041, level: medium, category: say, text: 'Fråga någon om de hellre skulle kunna flyga eller vara osynlig.'}
+  - {id: medium-say-042, level: medium, category: say, text: 'Säg "klockrent" som svar minst fem gånger.'}
+  - {id: medium-say-043, level: medium, category: say, text: 'Påstå att en känd person bor i grannskapet.'}
+  - {id: medium-say-044, level: medium, category: say, text: 'Ge alla i rummet en komplimang under samma kväll.'}
+  - {id: medium-say-045, level: medium, category: say, text: 'Säg "det här kommer jag att minnas" om något helt vanligt.'}
+  - {id: medium-say-046, level: medium, category: say, text: 'Använd uttrycket "inte min kopp te" två gånger under en dag.'}
+  - {id: medium-say-047, level: medium, category: say, text: 'Säg "minns ni när..." och hitta på en gemensam händelse.'}
+  - {id: medium-say-048, level: medium, category: say, text: 'Fråga någon vilken mat de skulle ta med till en öde ö.'}
+  - {id: medium-say-049, level: medium, category: say, text: 'Föreslå en temafest med ett ovanligt tema.'}
+  - {id: medium-say-050, level: medium, category: say, text: 'Säg att du har bestämt dig för att lära dig jonglera.'}
+  - {id: medium-say-051, level: medium, category: say, text: 'Prata om fåglar i minst två olika samtal.'}
+  - {id: medium-say-052, level: medium, category: say, text: 'Säg "i min erfarenhet" innan du ger ett råd.'}
+  - {id: medium-say-053, level: medium, category: say, text: 'Säg "det är ett vinnande koncept" om någons idé.'}
+  - {id: medium-say-054, level: medium, category: say, text: 'Fråga någon vilken historisk person de skulle vilja äta middag med.'}
+  - {id: medium-say-055, level: medium, category: say, text: 'Kalla din telefon för "maskinen" hela dagen.'}
+  - {id: medium-say-056, level: medium, category: say, text: 'Säg "det är bara en fas" om något någon berättar.'}
+  - {id: medium-say-057, level: medium, category: say, text: 'Föreslå att ni ska ha en frågesport.'}
+  - {id: medium-say-058, level: medium, category: say, text: 'Säg att du har börjat skriva en bok.'}
+  - {id: medium-say-059, level: medium, category: say, text: 'Säg "vilken resa" när någon kommer hem.'}
+  - {id: medium-say-060, level: medium, category: say, text: 'Använd ordet "ytterst" minst fem gånger under en dag.'}
+  - {id: medium-say-061, level: medium, category: say, text: 'Säg "det är så det är med den saken" som avslutning på ett ämne.'}
+  - {id: medium-say-062, level: medium, category: say, text: 'Fråga någon vad deras favoritgrönsak är och varför.'}
+  - {id: medium-say-063, level: medium, category: say, text: 'Fråga någon vilket årtionde de helst skulle leva i.'}
+  - {id: medium-say-064, level: medium, category: say, text: 'Berätta att du drömt om personen du pratar med.'}
+  - {id: medium-say-065, level: medium, category: say, text: 'Säg "där satt den" när något lyckas.'}
+  - {id: medium-say-066, level: medium, category: say, text: 'Påstå att du har en hemlig talang, men vägra säga vilken.'}
+  - {id: medium-say-067, level: medium, category: say, text: 'Säg "det tål att tänkas på" minst tre gånger.'}
+  - {id: medium-say-068, level: medium, category: say, text: 'Prata om pingviner i ett samtal.'}
+  - {id: medium-say-069, level: medium, category: say, text: 'Säg "ja, eller hur" när någon klagar på något.'}
+  - {id: medium-say-070, level: medium, category: say, text: 'Säg att du övervägt att bli vegetarian i en vecka.'}
+  - {id: medium-say-071, level: medium, category: say, text: 'Fråga någon vad de skulle göra med en miljon kronor.'}
+  - {id: medium-say-072, level: medium, category: say, text: 'Säg "det här är min melodi" om en låt du hör.'}
+  - {id: medium-say-073, level: medium, category: say, text: 'Föreslå att ni ska ta ett gruppfoto.'}
+  - {id: medium-say-074, level: medium, category: say, text: 'Påstå att du kan namnet på alla Sveriges landskap, och försök rabbla dem.'}
+  - {id: medium-say-075, level: medium, category: say, text: 'Säg "du har alltid varit min favorit" till två olika personer.'}
+  - {id: medium-say-076, level: medium, category: say, text: 'Kalla kaffe eller te för "trolldryck" hela dagen.'}
+  - {id: medium-say-077, level: medium, category: say, text: 'Säg "det är ju helt logiskt" om något som är ologiskt.'}
+  - {id: medium-say-078, level: medium, category: say, text: 'Fråga någon vad de ville bli när de var små.'}
+  - {id: medium-say-079, level: medium, category: say, text: 'Säg "jag har en känsla för sånt här" när något ska bestämmas.'}
+  - {id: medium-say-080, level: medium, category: say, text: 'Påstå att du lärt dig ett ord på finska och använd det.'}
+  - {id: medium-say-081, level: medium, category: say, text: 'Säg "det är en vetenskap i sig" om något enkelt, som att koka ägg.'}
+  - {id: medium-say-082, level: medium, category: say, text: 'Fråga någon om deras favoritlukt.'}
+  - {id: medium-say-083, level: medium, category: say, text: 'Berätta om en film som du påstår att du sett, men som inte finns.'}
+  - {id: medium-say-084, level: medium, category: say, text: 'Säg "i en perfekt värld" innan du säger vad du vill äta.'}
+  - {id: medium-say-085, level: medium, category: say, text: 'Prata om rymden minst två gånger under en dag.'}
+  - {id: medium-say-086, level: medium, category: say, text: 'Säg att du hört en ny låt som du inte kan få ur huvudet, och nynna på den.'}
+  - {id: medium-say-087, level: medium, category: say, text: 'Fråga någon om de hellre skulle bo vid havet eller i fjällen.'}
+  - {id: medium-say-088, level: medium, category: say, text: 'Kalla alla "kompis" hela dagen.'}
+  - {id: medium-say-089, level: medium, category: say, text: 'Säg "allt har en mening" om något som händer.'}
+  - {id: medium-say-090, level: medium, category: say, text: 'Föreslå en ny familjetradition.'}
+  - {id: medium-say-091, level: medium, category: say, text: 'Fråga någon vilken sång som får dem att dansa.'}
+  - {id: medium-say-092, level: medium, category: say, text: 'Säg "låt oss inte förhasta oss" när något ska bestämmas.'}
+  - {id: medium-say-093, level: medium, category: say, text: 'Påstå att du har en favoritsten.'}
+  - {id: medium-say-094, level: medium, category: say, text: 'Säg "hemligheten är kärlek" när någon berömmer maten.'}
+  - {id: medium-say-095, level: medium, category: say, text: 'Använd ordet "magnifikt" om tre olika saker.'}
+  - {id: medium-say-096, level: medium, category: say, text: 'Prata om ditt "nya" intresse för fågelskådning.'}
+  - {id: medium-say-097, level: medium, category: say, text: 'Säg att du tror att det finns liv på andra planeter.'}
+  - {id: medium-say-098, level: medium, category: say, text: 'Fråga någon om deras bästa semesterminne.'}
+  - {id: medium-say-099, level: medium, category: say, text: 'Säg "nu ska jag berätta något som ingen vet" och berätta något alla vet.'}
+  - {id: medium-say-100, level: medium, category: say, text: 'Säg "det var tider det" när någon berättar något från förr.'}
+  - {id: medium-say-101, level: medium, category: say, text: 'Kalla kylskåpet för "skattkammaren" hela dagen.'}
+  - {id: medium-say-102, level: medium, category: say, text: 'Påstå att du nästan blev kändis en gång.'}
+  - {id: medium-say-103, level: medium, category: say, text: 'Säg "bra att du tar upp det" när någon börjar prata.'}
+  - {id: medium-say-104, level: medium, category: say, text: 'Fråga någon om deras favoritsaga.'}
+  - {id: medium-say-105, level: medium, category: say, text: 'Säg "lagom är bäst" minst tre gånger.'}
+  - {id: medium-say-106, level: medium, category: say, text: 'Föreslå att ni ska byta platser vid matbordet.'}
+  - {id: medium-say-107, level: medium, category: say, text: 'Ge en komplimang som börjar med "jag har alltid beundrat".'}
+  - {id: medium-say-108, level: medium, category: say, text: 'Säg att du ska börja vakna klockan fem varje morgon.'}
+  - {id: medium-say-109, level: medium, category: say, text: 'Prata om ett djur du påstår att du har sett på tv i går.'}
+  - {id: medium-say-110, level: medium, category: say, text: 'Säg "jag tror vi är något stort på spåren" i ett samtal.'}
+  - {id: medium-say-111, level: medium, category: say, text: 'Fråga någon om de har en lyckosiffra.'}
+  - {id: medium-say-112, level: medium, category: say, text: 'Säg "det är min nya favoritmat" om allt du äter under en dag.'}
+  - {id: medium-say-113, level: medium, category: say, text: 'Påstå att du kan tala med djur och visa hur.'}
+  - {id: medium-say-114, level: medium, category: say, text: 'Säg "jag ser det framför mig" när någon berättar om en plan.'}
+  - {id: medium-say-115, level: medium, category: say, text: 'Fråga någon om deras favoritfärg och fråga sedan varför.'}
+  - {id: medium-say-116, level: medium, category: say, text: 'Säg "det är ett tecken" om något slumpmässigt.'}
+  - {id: medium-say-117, level: medium, category: say, text: 'Kalla din säng för "basen" hela dagen.'}
+  - {id: medium-say-118, level: medium, category: say, text: 'Säg att du har funderat på att flytta till en fyr.'}
+  - {id: medium-say-119, level: medium, category: say, text: 'Föreslå att ni ska bygga en snögubbe eller sandslott tillsammans.'}
+  - {id: medium-say-120, level: medium, category: say, text: 'Säg "vilken härlig energi" när någon kommer in i rummet.'}
+  - {id: medium-say-121, level: medium, category: say, text: 'Prata om pannkakor minst två gånger under en dag.'}
+  - {id: medium-say-122, level: medium, category: say, text: 'Fråga någon om de hellre skulle träffa en dinosaurie eller en alien.'}
+  - {id: medium-say-123, level: medium, category: say, text: 'Säg att du övar på att bli bättre på att lyssna.'}
+  - {id: medium-say-124, level: medium, category: say, text: 'Säg "det var på håret" när något nästan går fel.'}
+  - {id: medium-say-125, level: medium, category: say, text: 'Påstå att du har en kusin som är cirkusartist.'}
+  - {id: medium-say-126, level: medium, category: say, text: 'Säg "jag är så glad för din skull" om något litet någon berättar.'}
+  - {id: medium-say-127, level: medium, category: say, text: 'Fråga någon om de kan vissla och be dem visa.'}
+  - {id: medium-say-128, level: medium, category: say, text: 'Använd uttrycket "ingen ko på isen" minst två gånger.'}
+  - {id: medium-say-129, level: medium, category: say, text: 'Säg att du läst att det är bra att le mot sig själv i spegeln.'}
+  - {id: medium-say-130, level: medium, category: say, text: 'Säg "det här är historiskt" om något helt vardagligt.'}
+  - {id: medium-say-131, level: medium, category: say, text: 'Fråga tre personer vad deras favoritfrukost är.'}
+  - {id: medium-say-132, level: medium, category: say, text: 'Säg "på ett ungefär" efter att du sagt en siffra.'}
+  - {id: medium-say-133, level: medium, category: say, text: 'Kalla bilen eller bussen för "farkosten" hela dagen.'}
+  - {id: medium-say-134, level: medium, category: say, text: 'Påstå att du har en plan för världsherravälde, och att den involverar kakor.'}
+  - {id: medium-say-135, level: medium, category: say, text: 'Säg "mycket väl" i stället för "okej" under en dag.'}
+  - {id: medium-say-136, level: medium, category: say, text: 'Fråga någon vilken talang de skulle vilja ha.'}
+  - {id: medium-say-137, level: medium, category: say, text: 'Säg att du har ett favoritmoln.'}
+  - {id: medium-say-138, level: medium, category: say, text: 'Prata om vikingar i ett samtal.'}
+  - {id: medium-say-139, level: medium, category: say, text: 'Säg "det är därför jag gillar dig" till någon.'}
+  - {id: medium-say-140, level: medium, category: say, text: 'Föreslå att ni ska ha en dag utan skärmar.'}
+  - {id: medium-say-141, level: medium, category: say, text: 'Säg "tiden flyger när man har roligt" om en tråkig stund.'}
+  - {id: medium-say-142, level: medium, category: say, text: 'Säg "kan någon förklara det här för mig?" om något självklart.'}
+  - {id: medium-say-143, level: medium, category: say, text: 'Fråga någon vad som är det modigaste de har gjort.'}
+  - {id: medium-say-144, level: medium, category: say, text: 'Säg "nu är det bestämt" när ingenting har bestämts.'}
+  - {id: medium-say-145, level: medium, category: say, text: 'Påstå att du har gjort ett personligt rekord i att knyta skorna.'}
+  - {id: medium-say-146, level: medium, category: say, text: 'Använd ordet "himmelskt" om maten.'}
+  - {id: medium-say-147, level: medium, category: say, text: 'Säg "det har jag alltid sagt" om något du aldrig har sagt.'}
+  - {id: medium-say-148, level: medium, category: say, text: 'Fråga någon om deras favoritgodis.'}
+  - {id: medium-say-149, level: medium, category: say, text: 'Säg att du har börjat meditera och visa hur du andas.'}
+  - {id: medium-say-150, level: medium, category: say, text: 'Kalla vatten för "naturens läsk" hela dagen.'}
+  - {id: medium-say-151, level: medium, category: say, text: 'Prata om en bok du läser just nu, påhittad eller riktig.'}
+  - {id: medium-say-152, level: medium, category: say, text: 'Säg "som man säger i Skåne" och säg något på skånska.'}
+  - {id: medium-say-153, level: medium, category: say, text: 'Föreslå att ni ska lära er en dans tillsammans.'}
+  - {id: medium-say-154, level: medium, category: say, text: 'Säg "det var en klassiker" om något som just hänt.'}
+  - {id: medium-say-155, level: medium, category: say, text: 'Fråga någon om de har haft ett smeknamn.'}
+  - {id: medium-say-156, level: medium, category: say, text: 'Säg "vi är ett bra lag" till någon du gör något med.'}
+  - {id: medium-say-157, level: medium, category: say, text: 'Påstå att du hörde en uggla i natt.'}
+  - {id: medium-say-158, level: medium, category: say, text: 'Säg "i ärlighetens namn" minst tre gånger.'}
+  - {id: medium-say-159, level: medium, category: say, text: 'Säg att du har lärt dig ett magiskt trick men inte är redo att visa det.'}
+  - {id: medium-say-160, level: medium, category: say, text: 'Fråga någon om de hellre skulle vara en hund eller en katt.'}
+  - {id: medium-say-161, level: medium, category: say, text: 'Prata om stjärnbilder minst en gång.'}
+  - {id: medium-say-162, level: medium, category: say, text: 'Säg "jag vill tacka min mamma" som om du vunnit ett pris, efter något litet.'}
+  - {id: medium-say-163, level: medium, category: say, text: 'Säg "det ska bli intressant att se" om ett vanligt tv-program.'}
+  - {id: medium-say-164, level: medium, category: say, text: 'Påstå att din favoritsiffra är sju och förklara varför.'}
+  - {id: medium-say-165, level: medium, category: say, text: 'Fråga någon om deras bästa råd till ett yngre jag.'}
+  - {id: medium-say-166, level: medium, category: say, text: 'Säg "det säger allt" efter att någon pratat.'}
+  - {id: medium-say-167, level: medium, category: say, text: 'Kalla middagen för "banketten" hela kvällen.'}
+  - {id: medium-say-168, level: medium, category: say, text: 'Säg att du har börjat samla på något ovanligt.'}
+  - {id: medium-say-169, level: medium, category: say, text: 'Föreslå ett nytt namn på familjens husdjur eller ett gosedjur.'}
+  - {id: medium-say-170, level: medium, category: say, text: 'Säg "det var som att höra mig själv" när någon säger något.'}
+  - {id: medium-say-171, level: medium, category: say, text: 'Prata om något du lärt dig på en dokumentär.'}
+  - {id: medium-say-172, level: medium, category: say, text: 'Säg "vilket ögonblick" när något vanligt händer.'}
+  - {id: medium-say-173, level: medium, category: say, text: 'Fråga någon om de hellre skulle resa till framtiden eller till dåtiden.'}
+  - {id: medium-say-174, level: medium, category: say, text: 'Säg "du har en poäng där" minst fyra gånger.'}
+  - {id: medium-say-175, level: medium, category: say, text: 'Påstå att du har sett ett UFO en gång.'}
+  - {id: medium-say-176, level: medium, category: say, text: 'Säg att du har en ny morgonrutin som du är väldigt nöjd med.'}
+  - {id: medium-say-177, level: medium, category: say, text: 'Säg "det är kärlek vid första ögonkastet" om en maträtt.'}
+  - {id: medium-say-178, level: medium, category: say, text: 'Fråga någon vad som får dem att skratta mest.'}
+  - {id: medium-say-179, level: medium, category: say, text: 'Säg "jag är inte förvånad" om varje nyhet du hör en dag.'}
+  - {id: medium-say-180, level: medium, category: say, text: 'Kalla diskmaskinen för "roboten" hela dagen.'}
+  - {id: medium-say-181, level: medium, category: say, text: 'Säg "den som väntar på något gott" när någon är otålig.'}
+  - {id: medium-say-182, level: medium, category: say, text: 'Föreslå att ni ska ha en tävling i något fånigt.'}
+  - {id: medium-say-183, level: medium, category: say, text: 'Säg att du har tänkt skaffa en hatt.'}
+  - {id: medium-say-184, level: medium, category: say, text: 'Prata om ost i minst två olika samtal.'}
+  - {id: medium-say-185, level: medium, category: say, text: 'Säg "precis som jag förutspådde" när något händer.'}
+  - {id: medium-say-186, level: medium, category: say, text: 'Fråga någon om de minns sin första kompis.'}
+  - {id: medium-say-187, level: medium, category: say, text: 'Säg "jag har en svaghet för..." och nämn något oväntat.'}
+  - {id: medium-say-188, level: medium, category: say, text: 'Påstå att du har hört att det finns en skatt i närheten.'}
+  - {id: medium-say-189, level: medium, category: say, text: 'Säg "låt mig fundera på saken" innan du svarar på en enkel fråga.'}
+  - {id: medium-say-190, level: medium, category: say, text: 'Säg "så kan man också se det" minst tre gånger.'}
+  - {id: medium-say-191, level: medium, category: say, text: 'Fråga någon vilken film de skulle vilja vara med i.'}
+  - {id: medium-say-192, level: medium, category: say, text: 'Säg att du har ett hemligt recept.'}
+  - {id: medium-say-193, level: medium, category: say, text: 'Kalla tv:n för "den magiska lådan" hela dagen.'}
+  - {id: medium-say-194, level: medium, category: say, text: 'Säg "jag tror att du har rätt" även när du inte håller med, och skratta sedan.'}
+  - {id: medium-say-195, level: medium, category: say, text: 'Föreslå att alla ska berätta något de är tacksamma för.'}
+  - {id: medium-say-196, level: medium, category: say, text: 'Säg "det var en rolig grej" efter något som inte var roligt.'}
+  - {id: medium-say-197, level: medium, category: say, text: 'Prata om ditt drömresmål i minst ett samtal.'}
+  - {id: medium-say-198, level: medium, category: say, text: 'Säg "det tackar vi för" när någon ger dig något.'}
+  - {id: medium-say-199, level: medium, category: say, text: 'Fråga någon vad de skulle heta om de fick välja ett nytt namn.'}
+  - {id: medium-say-200, level: medium, category: say, text: 'Säg "vilken talang" om något litet någon gör.'}
+
+  # Medel, Göra något
+  - {id: medium-do-001, level: medium, category: do, text: 'Byt plats på två tavlor eller bilder utan att någon märker det.'}
+  - {id: medium-do-002, level: medium, category: do, text: 'Få någon att ge dig en high five tre gånger under en dag.'}
+  - {id: medium-do-003, level: medium, category: do, text: 'Gå baklänges ut ur fem rum under veckan.'}
+  - {id: medium-do-004, level: medium, category: do, text: 'Nynna på samma låt varje gång du är i köket.'}
+  - {id: medium-do-005, level: medium, category: do, text: 'Lägg en sked i frysen och använd den till efterrätten.'}
+  - {id: medium-do-006, level: medium, category: do, text: 'Få någon att säga ordet "kanelbulle".'}
+  - {id: medium-do-007, level: medium, category: do, text: 'Byt plats på saltet och pepparn på bordet varje dag.'}
+  - {id: medium-do-008, level: medium, category: do, text: 'Ha en strumpa ut och in en hel dag.'}
+  - {id: medium-do-009, level: medium, category: do, text: 'Ta en selfie med tre olika personer under en dag.'}
+  - {id: medium-do-010, level: medium, category: do, text: 'Få någon att dansa med dig en kort stund.'}
+  - {id: medium-do-011, level: medium, category: do, text: 'Stryk med handen över håret varje gång någon säger ditt namn.'}
+  - {id: medium-do-012, level: medium, category: do, text: 'Gör en liten bugning varje gång du får en komplimang.'}
+  - {id: medium-do-013, level: medium, category: do, text: 'Lägg en liten pappersfågel på ett ställe där någon hittar den.'}
+  - {id: medium-do-014, level: medium, category: do, text: 'Ställ en kopp upp och ned i diskstället varje dag.'}
+  - {id: medium-do-015, level: medium, category: do, text: 'Ha på dig en accessoar som du aldrig brukar bära.'}
+  - {id: medium-do-016, level: medium, category: do, text: 'Ta en annan plats vid bordet än vanligt vid varje måltid.'}
+  - {id: medium-do-017, level: medium, category: do, text: 'Få någon att berätta om sin barndom.'}
+  - {id: medium-do-018, level: medium, category: do, text: 'Vik servetterna till svanar eller hattar vid en måltid.'}
+  - {id: medium-do-019, level: medium, category: do, text: 'Rätta till en tavla som redan hänger rakt.'}
+  - {id: medium-do-020, level: medium, category: do, text: 'Ta av dig och ta på dig klockan eller armbandet flera gånger.'}
+  - {id: medium-do-021, level: medium, category: do, text: 'Få någon att låna dig en penna.'}
+  - {id: medium-do-022, level: medium, category: do, text: 'Skriv en liten dikt och lämna den åt någon.'}
+  - {id: medium-do-023, level: medium, category: do, text: 'Klä dig i samma färg från topp till tå en dag.'}
+  - {id: medium-do-024, level: medium, category: do, text: 'Gör samma rörelse som den du pratar med, i smyg.'}
+  - {id: medium-do-025, level: medium, category: do, text: 'Lägg en citrusfrukt på någons nattduksbord.'}
+  - {id: medium-do-026, level: medium, category: do, text: 'Få någon att visa dig ett foto i sin telefon.'}
+  - {id: medium-do-027, level: medium, category: do, text: 'Ha en penna i håret en hel dag.'}
+  - {id: medium-do-028, level: medium, category: do, text: 'Ställ fram en extra stol vid bordet utan förklaring.'}
+  - {id: medium-do-029, level: medium, category: do, text: 'Gör en kort stretch varje gång du reser dig upp.'}
+  - {id: medium-do-030, level: medium, category: do, text: 'Få någon att skratta så att de fnyser.'}
+  - {id: medium-do-031, level: medium, category: do, text: 'Ändra ordning på kryddorna i kryddhyllan.'}
+  - {id: medium-do-032, level: medium, category: do, text: 'Lägg en lapp med en fråga i någons jackficka.'}
+  - {id: medium-do-033, level: medium, category: do, text: 'Få någon att hämta ett glas vatten åt dig.'}
+  - {id: medium-do-034, level: medium, category: do, text: 'Ge någon en ryggmassage i tio sekunder utan förvarning.'}
+  - {id: medium-do-035, level: medium, category: do, text: 'Gå på tå varje gång du är i hallen.'}
+  - {id: medium-do-036, level: medium, category: do, text: 'Få tre personer att säga sitt favoritdjur.'}
+  - {id: medium-do-037, level: medium, category: do, text: 'Ställ en sak på ett ställe där den absolut inte hör hemma och se hur länge den står kvar.'}
+  - {id: medium-do-038, level: medium, category: do, text: 'Ge alla i familjen var sin liten handskriven lapp.'}
+  - {id: medium-do-039, level: medium, category: do, text: 'Ta med en bok till varje måltid och lägg den bredvid tallriken.'}
+  - {id: medium-do-040, level: medium, category: do, text: 'Få någon att visa hur de dansar.'}
+  - {id: medium-do-041, level: medium, category: do, text: 'Skaka hand med alla när du kommer hem.'}
+  - {id: medium-do-042, level: medium, category: do, text: 'Bygg en liten skulptur av bestick efter middagen.'}
+  - {id: medium-do-043, level: medium, category: do, text: 'Få någon att säga "jag älskar dig".'}
+  - {id: medium-do-044, level: medium, category: do, text: 'Lägg en godisbit i någons sko.'}
+  - {id: medium-do-045, level: medium, category: do, text: 'Klappa händerna en gång när någon säger något klokt.'}
+  - {id: medium-do-046, level: medium, category: do, text: 'Se till att alla dricker ett glas vatten under dagen.'}
+  - {id: medium-do-047, level: medium, category: do, text: 'Byt ut skosnören på ett par skor mot ett annat par.'}
+  - {id: medium-do-048, level: medium, category: do, text: 'Sätt upp en lapp med dagens ord på kylskåpet varje dag.'}
+  - {id: medium-do-049, level: medium, category: do, text: 'Ta ett foto av varje måltid under en dag.'}
+  - {id: medium-do-050, level: medium, category: do, text: 'Få någon att byta tröja med dig en stund.'}
+  - {id: medium-do-051, level: medium, category: do, text: 'Duka med finporslinet en vanlig vardag.'}
+  - {id: medium-do-052, level: medium, category: do, text: 'Ha solglasögon på dig inomhus i minst en timme.'}
+  - {id: medium-do-053, level: medium, category: do, text: 'Bjud alla på något du själv har bakat eller gjort.'}
+  - {id: medium-do-054, level: medium, category: do, text: 'Få någon att berätta ett skämt.'}
+  - {id: medium-do-055, level: medium, category: do, text: 'Ta med en kudde till varje rum du är i en kväll.'}
+  - {id: medium-do-056, level: medium, category: do, text: 'Sätt upp en egen teckning bland familjens bilder.'}
+  - {id: medium-do-057, level: medium, category: do, text: 'Gör en rolig ansiktsgrimas när ingen utom en person ser.'}
+  - {id: medium-do-058, level: medium, category: do, text: 'Få två personer att spela ett spel med dig.'}
+  - {id: medium-do-059, level: medium, category: do, text: 'Skriv ett meddelande baklänges och få någon att läsa det.'}
+  - {id: medium-do-060, level: medium, category: do, text: 'Vinka åt någon från fönstret när de kommer hem.'}
+  - {id: medium-do-061, level: medium, category: do, text: 'Gör en liten jubeldans varje gång något går bra.'}
+  - {id: medium-do-062, level: medium, category: do, text: 'Få någon att sjunga en strof ur en låt.'}
+  - {id: medium-do-063, level: medium, category: do, text: 'Ha på dig två olika skor en kort stund utan att kommentera det.'}
+  - {id: medium-do-064, level: medium, category: do, text: 'Lägg en blomma eller ett blad på någons kudde.'}
+  - {id: medium-do-065, level: medium, category: do, text: 'Få någon att ge dig en kram.'}
+  - {id: medium-do-066, level: medium, category: do, text: 'Sitt på golvet under hela en tv-kväll.'}
+  - {id: medium-do-067, level: medium, category: do, text: 'Gör en pappersflygplanstävling med någon.'}
+  - {id: medium-do-068, level: medium, category: do, text: 'Ge varje person du träffar under en dag en komplimang med ett finger-hjärta.'}
+  - {id: medium-do-069, level: medium, category: do, text: 'Ändra en sak i ett rum varje dag och se om någon märker det.'}
+  - {id: medium-do-070, level: medium, category: do, text: 'Få någon att säga ditt namn tre gånger under en dag.'}
+  - {id: medium-do-071, level: medium, category: do, text: 'Ta en mobilbild av någon utan att de märker det.'}
+  - {id: medium-do-072, level: medium, category: do, text: 'Byt lampa eller ställ om belysningen i ett rum.'}
+  - {id: medium-do-073, level: medium, category: do, text: 'Gör frukost åt någon annan.'}
+  - {id: medium-do-074, level: medium, category: do, text: 'Ställ fram tofflor åt någon när de kommer hem.'}
+  - {id: medium-do-075, level: medium, category: do, text: 'Få någon att visa dig ett trick.'}
+  - {id: medium-do-076, level: medium, category: do, text: 'Byt plats på två mattor.'}
+  - {id: medium-do-077, level: medium, category: do, text: 'Få någon att prova en mat som de aldrig smakat.'}
+  - {id: medium-do-078, level: medium, category: do, text: 'Ha en liten leksaksfigur i fickan och ställ fram den vid varje måltid.'}
+  - {id: medium-do-079, level: medium, category: do, text: 'Gör en tumme upp till dig själv i spegeln när någon ser det.'}
+  - {id: medium-do-080, level: medium, category: do, text: 'Ge någon en present inslagen i tidningspapper.'}
+  - {id: medium-do-081, level: medium, category: do, text: 'Ställ tre stenar i en rad på en fönsterbräda.'}
+  - {id: medium-do-082, level: medium, category: do, text: 'Få någon att springa ikapp med dig.'}
+  - {id: medium-do-083, level: medium, category: do, text: 'Skriv en lapp med "Ha en fin dag" och lägg den i någons väska.'}
+  - {id: medium-do-084, level: medium, category: do, text: 'Låtsas vara en staty i tjugo sekunder mitt i ett samtal.'}
+  - {id: medium-do-085, level: medium, category: do, text: 'Få någon att visa dig sin favoritlåt.'}
+  - {id: medium-do-086, level: medium, category: do, text: 'Byt ringsignal på din telefon och låt den ringa när andra hör.'}
+  - {id: medium-do-087, level: medium, category: do, text: 'Sätt dig mittemot någon och spegla alla deras rörelser i en minut.'}
+  - {id: medium-do-088, level: medium, category: do, text: 'Få någon att ta en promenad med dig.'}
+  - {id: medium-do-089, level: medium, category: do, text: 'Gör en rolig hälsning med en ny person varje dag.'}
+  - {id: medium-do-090, level: medium, category: do, text: 'Lägg en servett i fickan och använd den som näsduk i smyg.'}
+  - {id: medium-do-091, level: medium, category: do, text: 'Ha på dig en slips, rosett eller sjal en vanlig dag.'}
+  - {id: medium-do-092, level: medium, category: do, text: 'Gör din säng extra fin och visa någon.'}
+  - {id: medium-do-093, level: medium, category: do, text: 'Få någon att gissa ett tal mellan ett och tio.'}
+  - {id: medium-do-094, level: medium, category: do, text: 'Gör ett pappershjärta och fäst det på någons jacka i smyg.'}
+  - {id: medium-do-095, level: medium, category: do, text: 'Ta tre stora klunkar vatten innan varje måltid.'}
+  - {id: medium-do-096, level: medium, category: do, text: 'Få någon att visa sina muskler.'}
+  - {id: medium-do-097, level: medium, category: do, text: 'Lägg alla kuddar i soffan i färgordning.'}
+  - {id: medium-do-098, level: medium, category: do, text: 'Få någon att säga "skål" med dig.'}
+  - {id: medium-do-099, level: medium, category: do, text: 'Rita en liten figur på en banan och lägg den i fruktskålen.'}
+  - {id: medium-do-100, level: medium, category: do, text: 'Nicka instämmande varje gång någon säger något, en hel middag.'}
+  - {id: medium-do-101, level: medium, category: do, text: 'Få någon att ta en bild på dig.'}
+  - {id: medium-do-102, level: medium, category: do, text: 'Ha på dig en hatt vid middagen.'}
+  - {id: medium-do-103, level: medium, category: do, text: 'Ställ en vas med något i, till exempel kvistar, på bordet.'}
+  - {id: medium-do-104, level: medium, category: do, text: 'Gör ett eget kort och ge till någon.'}
+  - {id: medium-do-105, level: medium, category: do, text: 'Sätt fram ljus och tänd dem vid middagen.'}
+  - {id: medium-do-106, level: medium, category: do, text: 'Få någon att berätta vad de drömde i natt.'}
+  - {id: medium-do-107, level: medium, category: do, text: 'Byt plats på någons tandborste och tandkräm.'}
+  - {id: medium-do-108, level: medium, category: do, text: 'Låt någon vinna i ett spel utan att det märks.'}
+  - {id: medium-do-109, level: medium, category: do, text: 'Få någon att hjälpa dig med något du egentligen kan själv.'}
+  - {id: medium-do-110, level: medium, category: do, text: 'Lägg ett mynt på ett ställe där någon hittar det.'}
+  - {id: medium-do-111, level: medium, category: do, text: 'Ta med ett gosedjur och sätt det vid bordet som gäst.'}
+  - {id: medium-do-112, level: medium, category: do, text: 'Vänd på alla bilder på ett bord så att de vetter åt ett annat håll.'}
+  - {id: medium-do-113, level: medium, category: do, text: 'Få någon att visa dig hur man gör något.'}
+  - {id: medium-do-114, level: medium, category: do, text: 'Gör en hälsning med pekfingret mot pannan, som en soldat, flera gånger.'}
+  - {id: medium-do-115, level: medium, category: do, text: 'Ha med dig en frukt överallt en dag.'}
+  - {id: medium-do-116, level: medium, category: do, text: 'Få någon att säga "tack" till dig fem gånger under en dag.'}
+  - {id: medium-do-117, level: medium, category: do, text: 'Bjud någon på te eller saft.'}
+  - {id: medium-do-118, level: medium, category: do, text: 'Lägg ett meddelande i ett glas och ställ i kylen.'}
+  - {id: medium-do-119, level: medium, category: do, text: 'Få någon att visa sin favoritbild i telefonen.'}
+  - {id: medium-do-120, level: medium, category: do, text: 'Ställ dig på en stol en kort stund och säg något högtidligt.'}
+  - {id: medium-do-121, level: medium, category: do, text: 'Gör ett korttrick eller annat trolleri för någon.'}
+  - {id: medium-do-122, level: medium, category: do, text: 'Ha på dig en t-shirt ovanpå en tröja.'}
+  - {id: medium-do-123, level: medium, category: do, text: 'Få någon att byta plats med dig vid bordet.'}
+  - {id: medium-do-124, level: medium, category: do, text: 'Gör en hemlig handskakning med någon och använd den hela veckan.'}
+  - {id: medium-do-125, level: medium, category: do, text: 'Ställ en sko på bordet en kort stund och ta bort den.'}
+  - {id: medium-do-126, level: medium, category: do, text: 'Få någon att säga vad de är tacksamma för.'}
+  - {id: medium-do-127, level: medium, category: do, text: 'Ta på dig någon annans mössa eller keps en stund.'}
+  - {id: medium-do-128, level: medium, category: do, text: 'Skratta åt någons skämt längre än det är roligt.'}
+  - {id: medium-do-129, level: medium, category: do, text: 'Bygg en koja av filtar med någon.'}
+  - {id: medium-do-130, level: medium, category: do, text: 'Få någon att visa dig ett dansmoment.'}
+  - {id: medium-do-131, level: medium, category: do, text: 'Ha en klocka på varje arm.'}
+  - {id: medium-do-132, level: medium, category: do, text: 'Låna någons penna och lämna tillbaka den med en lapp.'}
+  - {id: medium-do-133, level: medium, category: do, text: 'Få någon att säga ordet "sjörövare".'}
+  - {id: medium-do-134, level: medium, category: do, text: 'Lägg en överraskning i någons matlåda eller väska.'}
+  - {id: medium-do-135, level: medium, category: do, text: 'Klä ut dig lite, till exempel med en mustasch av papper, en kort stund.'}
+  - {id: medium-do-136, level: medium, category: do, text: 'Få någon att berätta om sin favoritfilm.'}
+  - {id: medium-do-137, level: medium, category: do, text: 'Gör en applåd när någon lägger sig i soffan.'}
+  - {id: medium-do-138, level: medium, category: do, text: 'Placera en leksaksdinosaurie på ett nytt ställe varje dag.'}
+  - {id: medium-do-139, level: medium, category: do, text: 'Få någon att spela sten, sax, påse med dig.'}
+  - {id: medium-do-140, level: medium, category: do, text: 'Ge alla en high five efter middagen.'}
+  - {id: medium-do-141, level: medium, category: do, text: 'Ha något grönt på dig hela veckan.'}
+  - {id: medium-do-142, level: medium, category: do, text: 'Få någon att visa dig hur man knyter en knut.'}
+  - {id: medium-do-143, level: medium, category: do, text: 'Gör en liten blomsterdekoration av det du hittar ute.'}
+  - {id: medium-do-144, level: medium, category: do, text: 'Ställ alla skor i hallen i storleksordning.'}
+  - {id: medium-do-145, level: medium, category: do, text: 'Få någon att sätta på en låt.'}
+  - {id: medium-do-146, level: medium, category: do, text: 'Skriv en kort rad i ett gemensamt kort eller anteckningsblock varje dag.'}
+  - {id: medium-do-147, level: medium, category: do, text: 'Ta någons hand och snurra dem ett varv som i en dans.'}
+  - {id: medium-do-148, level: medium, category: do, text: 'Ställ fram en kopp med en tepåse åt någon.'}
+  - {id: medium-do-149, level: medium, category: do, text: 'Få någon att ta av sig skorna åt dig, till exempel för att jämföra storlek.'}
+  - {id: medium-do-150, level: medium, category: do, text: 'Gör ett pussel klart med någon.'}
+  - {id: medium-do-151, level: medium, category: do, text: 'Gör en liten applåd för dig själv när du lyckas med något.'}
+  - {id: medium-do-152, level: medium, category: do, text: 'Få två personer att skåla med varandra.'}
+  - {id: medium-do-153, level: medium, category: do, text: 'Lägg ett riktigt eller ritat fyrklöver på någons plats.'}
+  - {id: medium-do-154, level: medium, category: do, text: 'Få någon att tävla i armbrytning med dig.'}
+  - {id: medium-do-155, level: medium, category: do, text: 'Ha ett plåster med en rolig figur på synligt ställe.'}
+  - {id: medium-do-156, level: medium, category: do, text: 'Få någon att berätta om sitt bästa minne från sommaren.'}
+  - {id: medium-do-157, level: medium, category: do, text: 'Placera ett litet ljus eller lampa i ett fönster.'}
+  - {id: medium-do-158, level: medium, category: do, text: 'Få någon att visa hur de skulle gå som ett djur.'}
+  - {id: medium-do-159, level: medium, category: do, text: 'Diska utan att någon ber dig.'}
+  - {id: medium-do-160, level: medium, category: do, text: 'Gör en ny frisyr varje dag i tre dagar.'}
+  - {id: medium-do-161, level: medium, category: do, text: 'Få någon att skratta inom en minut efter att de kommit hem.'}
+  - {id: medium-do-162, level: medium, category: do, text: 'Rita en karta till en hemlig skatt och ge den till någon.'}
+  - {id: medium-do-163, level: medium, category: do, text: 'Sätt en klisterlapp på baksidan av någons tröja med "Världens bästa".'}
+  - {id: medium-do-164, level: medium, category: do, text: 'Få någon att ta ett djupt andetag med dig.'}
+  - {id: medium-do-165, level: medium, category: do, text: 'Ha en sked i fickan och använd den vid varje måltid i stället för husets.'}
+  - {id: medium-do-166, level: medium, category: do, text: 'Lägg till en extra krydda i maten och se om någon märker det.'}
+  - {id: medium-do-167, level: medium, category: do, text: 'Få någon att visa ett foto från när de var små.'}
+  - {id: medium-do-168, level: medium, category: do, text: 'Ge någon en fotmassage eller handmassage.'}
+  - {id: medium-do-169, level: medium, category: do, text: 'Ta på dig en kofta eller jacka bak och fram en kort stund.'}
+  - {id: medium-do-170, level: medium, category: do, text: 'Få någon att berätta något de aldrig berättat för dig.'}
+  - {id: medium-do-171, level: medium, category: do, text: 'Ställ upp familjens gosedjur som publik framför tv:n.'}
+  - {id: medium-do-172, level: medium, category: do, text: 'Få någon att följa med dig ut och titta på stjärnorna.'}
+  - {id: medium-do-173, level: medium, category: do, text: 'Bär en mössa med tofs en hel dag.'}
+  - {id: medium-do-174, level: medium, category: do, text: 'Få någon att gå runt bordet ett varv.'}
+  - {id: medium-do-175, level: medium, category: do, text: 'Ändra skärmbakgrund på en gemensam dator eller surfplatta, med lov.'}
+  - {id: medium-do-176, level: medium, category: do, text: 'Få någon att säga ett ord på ett annat språk.'}
+  - {id: medium-do-177, level: medium, category: do, text: 'Gör ett vykort och posta det till någon i familjen.'}
+  - {id: medium-do-178, level: medium, category: do, text: 'Hjälp någon med något utan att de märker att det var du.'}
+  - {id: medium-do-179, level: medium, category: do, text: 'Få någon att visa hur de borstar tänderna.'}
+  - {id: medium-do-180, level: medium, category: do, text: 'Byt plats på två lampor eller ljusstakar.'}
+  - {id: medium-do-181, level: medium, category: do, text: 'Ta en promenad varje kväll och be någon följa med.'}
+  - {id: medium-do-182, level: medium, category: do, text: 'Få någon att ge dig en komplimang.'}
+  - {id: medium-do-183, level: medium, category: do, text: 'Lägg en riktig eller ritad hjärtformad sten i någons ficka.'}
+  - {id: medium-do-184, level: medium, category: do, text: 'Gör en paus och titta upp i taget i tio sekunder tills någon frågar vad du tittar på.'}
+  - {id: medium-do-185, level: medium, category: do, text: 'Få någon att visa dig sin favoritapp.'}
+  - {id: medium-do-186, level: medium, category: do, text: 'Ställ en liten lapp med en gåta på badrumsspegeln.'}
+  - {id: medium-do-187, level: medium, category: do, text: 'Få någon att hoppa jämfota med dig.'}
+  - {id: medium-do-188, level: medium, category: do, text: 'Ha på dig ett halsband eller en ring som du lånat.'}
+  - {id: medium-do-189, level: medium, category: do, text: 'Få någon att pussa dig på kinden.'}
+  - {id: medium-do-190, level: medium, category: do, text: 'Bjud någon på en kopp varm choklad.'}
+  - {id: medium-do-191, level: medium, category: do, text: 'Få någon att visa hur de vinkar som en drottning.'}
+  - {id: medium-do-192, level: medium, category: do, text: 'Lägg tidningar eller böcker i en hög i storleksordning.'}
+  - {id: medium-do-193, level: medium, category: do, text: 'Få någon att säga "abrakadabra".'}
+  - {id: medium-do-194, level: medium, category: do, text: 'Gör en origamifigur och lämna den på någons plats.'}
+  - {id: medium-do-195, level: medium, category: do, text: 'Få någon att nynna med i en låt.'}
+  - {id: medium-do-196, level: medium, category: do, text: 'Skriv något snällt på en lapp på någons dörr.'}
+  - {id: medium-do-197, level: medium, category: do, text: 'Få någon att visa sin bästa imitation av ett djur.'}
+  - {id: medium-do-198, level: medium, category: do, text: 'Ställ fram en liten skål med nötter eller godis utan att säga något.'}
+  - {id: medium-do-199, level: medium, category: do, text: 'Ha en gummisnodd runt handleden och knäpp lätt på den varje gång du skrattar.'}
+  - {id: medium-do-200, level: medium, category: do, text: 'Få någon att hålla upp dörren åt dig tre gånger under en dag.'}
+
+  # Svår, Säga något
+  - {id: hard-say-001, level: hard, category: say, text: 'Övertyga någon om att du har en tvillingsyster eller tvillingbror som bor utomlands.'}
+  - {id: hard-say-002, level: hard, category: say, text: 'Prata med en lätt utländsk brytning i ett helt samtal utan att förklara varför.'}
+  - {id: hard-say-003, level: hard, category: say, text: 'Hitta på ett nytt ord och få någon annan att börja använda det.'}
+  - {id: hard-say-004, level: hard, category: say, text: 'Svara på tre frågor i rad med en motfråga.'}
+  - {id: hard-say-005, level: hard, category: say, text: 'Få någon att tro att du har börjat med ett ovanligt sportintresse, som curling.'}
+  - {id: hard-say-006, level: hard, category: say, text: 'Rimma i varje mening under ett helt samtal.'}
+  - {id: hard-say-007, level: hard, category: say, text: 'Säg en mening där alla ord börjar på samma bokstav, och få det att låta naturligt.'}
+  - {id: hard-say-008, level: hard, category: say, text: 'Prata bara i frågor under fem minuter.'}
+  - {id: hard-say-009, level: hard, category: say, text: 'Berätta en påhittad historia om en släkting så trovärdigt att någon frågar om mer.'}
+  - {id: hard-say-010, level: hard, category: say, text: 'Inled varje mening med personens namn under ett helt samtal.'}
+  - {id: hard-say-011, level: hard, category: say, text: 'Få någon att tro att du har sett ett spöke i huset.'}
+  - {id: hard-say-012, level: hard, category: say, text: 'Säg "det är helt i sin ordning" som svar på allt under en kvart.'}
+  - {id: hard-say-013, level: hard, category: say, text: 'Övertyga någon om att du har lärt dig spela dragspel.'}
+  - {id: hard-say-014, level: hard, category: say, text: 'Använd ett påhittat ordspråk i tre olika samtal som om det vore välkänt.'}
+  - {id: hard-say-015, level: hard, category: say, text: 'Få tre personer att berätta sitt hemliga favoritgodis.'}
+  - {id: hard-say-016, level: hard, category: say, text: 'Påstå att du har en allergi mot något absurt, till exempel tisdagar.'}
+  - {id: hard-say-017, level: hard, category: say, text: 'Prata som en nyhetsuppläsare när du berättar om din dag.'}
+  - {id: hard-say-018, level: hard, category: say, text: 'Säg aldrig ordet "jag" under ett helt samtal.'}
+  - {id: hard-say-019, level: hard, category: say, text: 'Ställ samma fråga till alla i rummet och låtsas att det är för en undersökning.'}
+  - {id: hard-say-020, level: hard, category: say, text: 'Få någon att lova att följa med dig på en påhittad aktivitet.'}
+  - {id: hard-say-021, level: hard, category: say, text: 'Säg emot allt någon säger, vänligt, i fem minuter.'}
+  - {id: hard-say-022, level: hard, category: say, text: 'Håll ett kort, högtidligt tal vid en helt vanlig måltid.'}
+  - {id: hard-say-023, level: hard, category: say, text: 'Prata om dig själv i tredje person under en hel måltid.'}
+  - {id: hard-say-024, level: hard, category: say, text: 'Viska allt du säger under tio minuter utan att förklara varför.'}
+  - {id: hard-say-025, level: hard, category: say, text: 'Övertyga någon om att du har vunnit en tävling i något ovanligt.'}
+  - {id: hard-say-026, level: hard, category: say, text: 'Ge en överdriven recension av maten som en matkritiker.'}
+  - {id: hard-say-027, level: hard, category: say, text: 'Få någon att berätta en hemlighet för dig.'}
+  - {id: hard-say-028, level: hard, category: say, text: 'Säg "precis som Napoleon" i ett sammanhang där det nästan låter rimligt.'}
+  - {id: hard-say-029, level: hard, category: say, text: 'Berätta om en påhittad kändis som du påstår att alla borde känna till.'}
+  - {id: hard-say-030, level: hard, category: say, text: 'Använd ett ålderdomligt ord, som "förvisso" eller "ehuru", i varje mening en kväll.'}
+  - {id: hard-say-031, level: hard, category: say, text: 'Få någon att säga en specifik mening som du bestämt i förväg, utan att säga den själv först.'}
+  - {id: hard-say-032, level: hard, category: say, text: 'Säg att du har en bok i datorn som snart ska ges ut, och svara på frågor om den.'}
+  - {id: hard-say-033, level: hard, category: say, text: 'Uttala ett vanligt ord fel hela dagen och håll fast vid att det är rätt.'}
+  - {id: hard-say-034, level: hard, category: say, text: 'Svara alltid med ett ordspråk när någon ber om råd.'}
+  - {id: hard-say-035, level: hard, category: say, text: 'Prata med en annan dialekt en hel kväll.'}
+  - {id: hard-say-036, level: hard, category: say, text: 'Få tre personer att säga ordet "flamingo".'}
+  - {id: hard-say-037, level: hard, category: say, text: 'Påstå att du har lärt dig läsa handflator och läs någons hand.'}
+  - {id: hard-say-038, level: hard, category: say, text: 'Få någon att tro att du har ett nytt husdjur som bor hos en kompis.'}
+  - {id: hard-say-039, level: hard, category: say, text: 'Berätta om en dröm där alla i rummet var med, och gör den så lång som möjligt.'}
+  - {id: hard-say-040, level: hard, category: say, text: 'Sjung i stället för att prata när du svarar på en fråga, tre gånger.'}
+  - {id: hard-say-041, level: hard, category: say, text: 'Använd aldrig ordet "ja" eller "nej" under en hel middag.'}
+  - {id: hard-say-042, level: hard, category: say, text: 'Hitta på en fest som ska hållas och bjud in folk, och avslöja det sedan som ett skämt.'}
+  - {id: hard-say-043, level: hard, category: say, text: 'Få någon att tro att det är en annan veckodag än det är.'}
+  - {id: hard-say-044, level: hard, category: say, text: 'Ge någon ett råd på rim.'}
+  - {id: hard-say-045, level: hard, category: say, text: 'Berätta en sann historia som låter påhittad, och en påhittad som låter sann.'}
+  - {id: hard-say-046, level: hard, category: say, text: 'Säg varje mening två gånger under ett samtal, som ett eko.'}
+  - {id: hard-say-047, level: hard, category: say, text: 'Prata om ett påhittat land som om du varit där.'}
+  - {id: hard-say-048, level: hard, category: say, text: 'Få någon att säga "du har rätt" tre gånger under en dag.'}
+  - {id: hard-say-049, level: hard, category: say, text: 'Ställ intervjufrågor till någon som om du vore journalist.'}
+  - {id: hard-say-050, level: hard, category: say, text: 'Övertyga någon om att ett känt citat egentligen kommer från dig.'}
+  - {id: hard-say-051, level: hard, category: say, text: 'Kommentera allt som händer vid middagen som en sportkommentator.'}
+  - {id: hard-say-052, level: hard, category: say, text: 'Säg att du byter namn och be alla kalla dig något nytt en dag.'}
+  - {id: hard-say-053, level: hard, category: say, text: 'Svara bara med ett ord på allt under en timme.'}
+  - {id: hard-say-054, level: hard, category: say, text: 'Få någon att erkänna sin pinsammaste stund.'}
+  - {id: hard-say-055, level: hard, category: say, text: 'Använd ett låtsasspråk i en mening och låtsas att det är isländska.'}
+  - {id: hard-say-056, level: hard, category: say, text: 'Fråga någon om råd om ett problem som du helt hittat på.'}
+  - {id: hard-say-057, level: hard, category: say, text: 'Få alla i rummet att rösta om något fullständigt oviktigt.'}
+  - {id: hard-say-058, level: hard, category: say, text: 'Påstå att du kan förutsäga framtiden och gör en förutsägelse som slår in.'}
+  - {id: hard-say-059, level: hard, category: say, text: 'Berätta att du har blivit erbjuden en roll i en film.'}
+  - {id: hard-say-060, level: hard, category: say, text: 'Övertala någon att byta sin favoritfärg.'}
+  - {id: hard-say-061, level: hard, category: say, text: 'Säg en komplimang till varje person du träffar under en dag, med olika ord varje gång.'}
+  - {id: hard-say-062, level: hard, category: say, text: 'Prata om en hemlig klubb som du påstår att du är med i.'}
+  - {id: hard-say-063, level: hard, category: say, text: 'Låt varje mening sluta med "på något sätt" i fem minuter.'}
+  - {id: hard-say-064, level: hard, category: say, text: 'Få någon att berätta vem de hade som barndomsidol.'}
+  - {id: hard-say-065, level: hard, category: say, text: 'Få två personer att diskutera vilken som är världens bästa ost.'}
+  - {id: hard-say-066, level: hard, category: say, text: 'Säg det motsatta av vad du menar i en minut, och sedan "skämt åsido".'}
+  - {id: hard-say-067, level: hard, category: say, text: 'Få någon att säga "pannkaka" utan att du säger ordet först.'}
+  - {id: hard-say-068, level: hard, category: say, text: 'Ge en lång och detaljerad vägbeskrivning till något i samma rum.'}
+  - {id: hard-say-069, level: hard, category: say, text: 'Påstå att du hört ett ljud från vinden eller källaren och ta med någon för att undersöka.'}
+  - {id: hard-say-070, level: hard, category: say, text: 'Låtsas att du har tappat rösten och viska en hel kväll.'}
+  - {id: hard-say-071, level: hard, category: say, text: 'Prata om väder som om det vore det mest spännande som finns.'}
+  - {id: hard-say-072, level: hard, category: say, text: 'Använd ett fackord från ett yrke du inte har i varje samtal en dag.'}
+  - {id: hard-say-073, level: hard, category: say, text: 'Få någon att tro att du har varit med i tv.'}
+  - {id: hard-say-074, level: hard, category: say, text: 'Berätta ett skämt som inte har någon poäng och skratta själv.'}
+  - {id: hard-say-075, level: hard, category: say, text: 'Få någon att lära dig ett ord på ett språk du inte kan.'}
+  - {id: hard-say-076, level: hard, category: say, text: 'Fråga någon om något du redan vet och låtsas bli väldigt förvånad.'}
+  - {id: hard-say-077, level: hard, category: say, text: 'Säg "som jag skrev i min dagbok" i ett samtal.'}
+  - {id: hard-say-078, level: hard, category: say, text: 'Få alla vid bordet att säga vad de skulle göra om de var osynliga för en dag.'}
+  - {id: hard-say-079, level: hard, category: say, text: 'Avsluta varje mening med "och det är vetenskapligt bevisat" i fem minuter.'}
+  - {id: hard-say-080, level: hard, category: say, text: 'Övertyga någon om att du har ätit något mycket konstigt, till exempel myror.'}
+  - {id: hard-say-081, level: hard, category: say, text: 'Fråga tre olika personer om samma sak och jämför svaren högt.'}
+  - {id: hard-say-082, level: hard, category: say, text: 'Använd ett nytt smeknamn för varje person i rummet.'}
+  - {id: hard-say-083, level: hard, category: say, text: 'Berätta om en kusin som inte finns och gör det trovärdigt.'}
+  - {id: hard-say-084, level: hard, category: say, text: 'Få någon att säga sitt mellannamn högt.'}
+  - {id: hard-say-085, level: hard, category: say, text: 'Påstå att det finns en ny lag om något fånigt och diskutera den.'}
+  - {id: hard-say-086, level: hard, category: say, text: 'Få någon att berätta vad de är rädda för.'}
+  - {id: hard-say-087, level: hard, category: say, text: 'Prata med en överdrivet artig ton i en hel timme.'}
+  - {id: hard-say-088, level: hard, category: say, text: 'Ställ en riktigt filosofisk fråga mitt i ett vardagssamtal.'}
+  - {id: hard-say-089, level: hard, category: say, text: 'Prata om ett påhittat tv-program som om alla borde ha sett det.'}
+  - {id: hard-say-090, level: hard, category: say, text: 'Få någon att ge dig ett smeknamn.'}
+  - {id: hard-say-091, level: hard, category: say, text: 'Låtsas att du har glömt ett vanligt ord och be någon hjälpa dig att hitta det.'}
+  - {id: hard-say-092, level: hard, category: say, text: 'Få någon att sjunga en barnvisa med dig.'}
+  - {id: hard-say-093, level: hard, category: say, text: 'Säg en mening på varje språk du kan under en kväll.'}
+  - {id: hard-say-094, level: hard, category: say, text: 'Få någon att berätta hur de träffade sin bästa vän.'}
+  - {id: hard-say-095, level: hard, category: say, text: 'Ge en väderprognos för morgondagen och säg att du är säker.'}
+  - {id: hard-say-096, level: hard, category: say, text: 'Använd uttrycket "som en gurka i en sylt" så att det låter naturligt.'}
+  - {id: hard-say-097, level: hard, category: say, text: 'Få någon att säga vilken person i rummet de tror är bäst på att ljuga.'}
+  - {id: hard-say-098, level: hard, category: say, text: 'Säg "det var ju det jag sa" när någon har sagt något du aldrig sagt.'}
+  - {id: hard-say-099, level: hard, category: say, text: 'Få någon att tro att du har köpt en häst.'}
+  - {id: hard-say-100, level: hard, category: say, text: 'Säg alla siffror på engelska under en hel dag.'}
+  - {id: hard-say-101, level: hard, category: say, text: 'Använd minst fem ord som börjar på "x" under en kväll.'}
+  - {id: hard-say-102, level: hard, category: say, text: 'Berätta om ett hemligt rum i huset som du påstår att du hittat.'}
+  - {id: hard-say-103, level: hard, category: say, text: 'Få någon att säga ordet "trumpet" i ett samtal.'}
+  - {id: hard-say-104, level: hard, category: say, text: 'Låtsas att du inte förstår ett ordspråk och be om förklaring.'}
+  - {id: hard-say-105, level: hard, category: say, text: 'Övertyga någon om att tomater egentligen är bär.'}
+  - {id: hard-say-106, level: hard, category: say, text: 'Ge varje person du pratar med ett nytt yrke som du påstår passar dem.'}
+  - {id: hard-say-107, level: hard, category: say, text: 'Påstå att du har ett minne från när du var en bebis och beskriv det.'}
+  - {id: hard-say-108, level: hard, category: say, text: 'Svara på alla frågor med "beror på" under en halvtimme.'}
+  - {id: hard-say-109, level: hard, category: say, text: 'Få någon att erkänna att de gillar en låt de tycker är pinsam.'}
+  - {id: hard-say-110, level: hard, category: say, text: 'Säg något snällt om varje person i familjen till någon annan i familjen.'}
+  - {id: hard-say-111, level: hard, category: say, text: 'Prata som en pirat i tre meningar utan att skratta.'}
+  - {id: hard-say-112, level: hard, category: say, text: 'Få någon att berätta om sin konstigaste dröm.'}
+  - {id: hard-say-113, level: hard, category: say, text: 'Använd minst tre ord från en annan dialekt i varje samtal en dag.'}
+  - {id: hard-say-114, level: hard, category: say, text: 'Säg att du ska delta i ett tv-program och prata om din förberedelse.'}
+  - {id: hard-say-115, level: hard, category: say, text: 'Få alla vid bordet att säga ett ord var och bilda en mening tillsammans.'}
+  - {id: hard-say-116, level: hard, category: say, text: 'Påstå att du kan stava alla ord baklänges och demonstrera.'}
+  - {id: hard-say-117, level: hard, category: say, text: 'Få någon att säga "abrakadabra" utan att be dem om det direkt.'}
+  - {id: hard-say-118, level: hard, category: say, text: 'Berätta en historia om något som hände i dag men byt ut alla namn mot djur.'}
+  - {id: hard-say-119, level: hard, category: say, text: 'Få någon att skriva ner ditt namn.'}
+  - {id: hard-say-120, level: hard, category: say, text: 'Säg "jag ska ta det till nästa nivå" om något helt vardagligt, varje dag.'}
+  - {id: hard-say-121, level: hard, category: say, text: 'Få någon att berätta något de ångrar att de inte gjort.'}
+  - {id: hard-say-122, level: hard, category: say, text: 'Prata om en ny trend som du hittat på och påstå att alla håller på med den.'}
+  - {id: hard-say-123, level: hard, category: say, text: 'Säg att du lagt märke till att någon har ändrat något på sig, och få dem att undra vad.'}
+  - {id: hard-say-124, level: hard, category: say, text: 'Få någon att säga sitt favoritord.'}
+  - {id: hard-say-125, level: hard, category: say, text: 'Prata med rösten väldigt låg och djup i ett samtal.'}
+  - {id: hard-say-126, level: hard, category: say, text: 'Låtsas att du har en hemlig beundrare och läs upp en påhittad lapp.'}
+  - {id: hard-say-127, level: hard, category: say, text: 'Få någon att lova att laga din favoritmat.'}
+  - {id: hard-say-128, level: hard, category: say, text: 'Ställ frågor till någon tills de har svarat på tio frågor i rad.'}
+  - {id: hard-say-129, level: hard, category: say, text: 'Få två personer att börja prata om rymden.'}
+  - {id: hard-say-130, level: hard, category: say, text: 'Använd ett ord fel med flit och få det att sprida sig.'}
+  - {id: hard-say-131, level: hard, category: say, text: 'Säg att du ska springa ett maraton och prata om din träning.'}
+  - {id: hard-say-132, level: hard, category: say, text: 'Få någon att säga "Filippa är bäst".'}
+  - {id: hard-say-133, level: hard, category: say, text: 'Berätta något sant om dig själv som ingen i rummet visste.'}
+  - {id: hard-say-134, level: hard, category: say, text: 'Säg en hel mening utan bokstaven "e".'}
+  - {id: hard-say-135, level: hard, category: say, text: 'Få någon att erkänna vilken mat de i hemlighet inte tycker om.'}
+  - {id: hard-say-136, level: hard, category: say, text: 'Prata om en bok som om du läst den, efter att bara ha läst baksidan.'}
+  - {id: hard-say-137, level: hard, category: say, text: 'Låtsas vara en guide och visa någon runt i huset.'}
+  - {id: hard-say-138, level: hard, category: say, text: 'Få någon att säga "jag lovar".'}
+  - {id: hard-say-139, level: hard, category: say, text: 'Ställ samma fråga till samma person tre gånger under en dag utan att de märker mönstret.'}
+  - {id: hard-say-140, level: hard, category: say, text: 'Påstå att du har lärt dig ett trick för att somna snabbt och lär ut det.'}
+  - {id: hard-say-141, level: hard, category: say, text: 'Få någon att säga vilket superhjältenamn de skulle ha.'}
+  - {id: hard-say-142, level: hard, category: say, text: 'Säg "som det står i reglerna" om en regel du hittat på.'}
+  - {id: hard-say-143, level: hard, category: say, text: 'Övertala någon att göra en dans med dig.'}
+  - {id: hard-say-144, level: hard, category: say, text: 'Prata om ditt hemliga liv som spion på skämt, men så att det låter nästan trovärdigt.'}
+  - {id: hard-say-145, level: hard, category: say, text: 'Få tre personer att säga vilket djur de är rädda för.'}
+  - {id: hard-say-146, level: hard, category: say, text: 'Använd minst tre ord från en annan tidsepok, som "fönsterkuvert" eller "telegram".'}
+  - {id: hard-say-147, level: hard, category: say, text: 'Ställ en gåta till varje person under en dag.'}
+  - {id: hard-say-148, level: hard, category: say, text: 'Få någon att säga "jag ger mig".'}
+  - {id: hard-say-149, level: hard, category: say, text: 'Säg i ett samtal att du är rädd för fjärilar, och håll fast vid det.'}
+  - {id: hard-say-150, level: hard, category: say, text: 'Påstå att du hittat en gammal karta och diskutera vart den leder.'}
+  - {id: hard-say-151, level: hard, category: say, text: 'Få någon att berätta om sitt första jobb eller sin första lärare.'}
+  - {id: hard-say-152, level: hard, category: say, text: 'Prata om något du ska göra "nästa år" som om det vore helt bestämt.'}
+  - {id: hard-say-153, level: hard, category: say, text: 'Säg "som min tränare brukar säga" och dela ett påhittat citat.'}
+  - {id: hard-say-154, level: hard, category: say, text: 'Få någon att säga "det har jag aldrig tänkt på".'}
+  - {id: hard-say-155, level: hard, category: say, text: 'Ställ en fråga vid middagen som får alla att börja diskutera.'}
+  - {id: hard-say-156, level: hard, category: say, text: 'Säg att du har ett nytt mål i livet och beskriv det noggrant.'}
+  - {id: hard-say-157, level: hard, category: say, text: 'Få någon att erkänna att de har sjungit i duschen.'}
+  - {id: hard-say-158, level: hard, category: say, text: 'Prata om en historisk händelse som om du hade varit där.'}
+  - {id: hard-say-159, level: hard, category: say, text: 'Använd ett smeknamn för dig själv och få andra att börja använda det.'}
+  - {id: hard-say-160, level: hard, category: say, text: 'Få någon att berätta vad de skulle göra om de vann på lotto.'}
+  - {id: hard-say-161, level: hard, category: say, text: 'Berätta ett minne och låt någon gissa om det är sant eller påhittat.'}
+  - {id: hard-say-162, level: hard, category: say, text: 'Säg "nu känner jag mig sedd" när någon pratar med dig.'}
+  - {id: hard-say-163, level: hard, category: say, text: 'Få någon att säga "Ja, självklart" som svar på en konstig fråga.'}
+  - {id: hard-say-164, level: hard, category: say, text: 'Påstå att du har en släkting som uppfann något känt.'}
+  - {id: hard-say-165, level: hard, category: say, text: 'Få någon att hålla ett litet tal.'}
+  - {id: hard-say-166, level: hard, category: say, text: 'Prata om ett djur du påstår att du har räddat.'}
+  - {id: hard-say-167, level: hard, category: say, text: 'Få någon att berätta en rolig historia om någon annan i rummet.'}
+  - {id: hard-say-168, level: hard, category: say, text: 'Säg "jag behöver tänka utanför boxen" och föreslå en tokig lösning på ett vardagligt problem.'}
+  - {id: hard-say-169, level: hard, category: say, text: 'Få alla att berätta vilken film som fick dem att gråta.'}
+  - {id: hard-say-170, level: hard, category: say, text: 'Påstå att du har lärt dig sova med öppna ögon.'}
+  - {id: hard-say-171, level: hard, category: say, text: 'Låt bli att säga ordet "och" under ett helt samtal.'}
+  - {id: hard-say-172, level: hard, category: say, text: 'Få någon att säga ett ord baklänges.'}
+  - {id: hard-say-173, level: hard, category: say, text: 'Prata om ett påhittat husdjur som du hade som barn.'}
+  - {id: hard-say-174, level: hard, category: say, text: 'Säg något på rim varje gång du lämnar ett rum.'}
+  - {id: hard-say-175, level: hard, category: say, text: 'Få någon att säga att du är rolig.'}
+  - {id: hard-say-176, level: hard, category: say, text: 'Säg "tro det eller ej" före varje påstående i fem minuter.'}
+  - {id: hard-say-177, level: hard, category: say, text: 'Få någon att berätta om sin favoritplats på jorden.'}
+  - {id: hard-say-178, level: hard, category: say, text: 'Prata om framtiden som om du kom från år 2080.'}
+  - {id: hard-say-179, level: hard, category: say, text: 'Få någon att säga ordet "hemligt" tre gånger.'}
+  - {id: hard-say-180, level: hard, category: say, text: 'Påstå att du har räknat stjärnorna och nämn en siffra.'}
+  - {id: hard-say-181, level: hard, category: say, text: 'Få någon att erkänna en rolig vana de har.'}
+  - {id: hard-say-182, level: hard, category: say, text: 'Säg en komplimang till någon så detaljerad att den blir lite rolig.'}
+  - {id: hard-say-183, level: hard, category: say, text: 'Få någon att säga "nu blev jag nyfiken".'}
+  - {id: hard-say-184, level: hard, category: say, text: 'Prata om en uppfinning du planerar att göra och få någon att ge idéer.'}
+  - {id: hard-say-185, level: hard, category: say, text: 'Låtsas att du har lärt dig ett nytt språk under veckan och använd några "ord".'}
+  - {id: hard-say-186, level: hard, category: say, text: 'Få alla i rummet att säga sitt favoritnummer.'}
+  - {id: hard-say-187, level: hard, category: say, text: 'Säg "det är en lång historia" och berätta sedan en väldigt kort.'}
+  - {id: hard-say-188, level: hard, category: say, text: 'Få någon att berätta hur de skulle beskriva dig.'}
+  - {id: hard-say-189, level: hard, category: say, text: 'Påstå att du har en plan för att bli världsmästare i något fånigt.'}
+  - {id: hard-say-190, level: hard, category: say, text: 'Få någon att säga "skål för Filippa".'}
+  - {id: hard-say-191, level: hard, category: say, text: 'Prata som om allt du gör vore en del av en film, till exempel "och här kommer vår hjälte".'}
+  - {id: hard-say-192, level: hard, category: say, text: 'Få någon att lova att hålla en hemlighet som du sedan inte berättar.'}
+  - {id: hard-say-193, level: hard, category: say, text: 'Fråga någon om råd om vad du ska döpa en påhittad båt till.'}
+  - {id: hard-say-194, level: hard, category: say, text: 'Få tre olika personer att använda ordet "pinsamt".'}
+  - {id: hard-say-195, level: hard, category: say, text: 'Säg till någon att du har en överraskning till dem, och ge dem något litet senare.'}
+  - {id: hard-say-196, level: hard, category: say, text: 'Få någon att säga vad deras perfekta superkraft skulle vara och varför.'}
+  - {id: hard-say-197, level: hard, category: say, text: 'Påstå att du har en favoritplanet och förklara varför den är bäst.'}
+  - {id: hard-say-198, level: hard, category: say, text: 'Få någon att säga "den var bra" om ett skämt som inte var bra.'}
+  - {id: hard-say-199, level: hard, category: say, text: 'Få någon att säga meningen "det var bättre förr" utan att du säger den först.'}
+  - {id: hard-say-200, level: hard, category: say, text: 'Berätta samma påhittade anekdot för tre olika personer och få alla att tro på den.'}
+
+  # Svår, Göra något
+  - {id: hard-do-001, level: hard, category: do, text: 'Byt plats på två möbler i ett rum, en liten bit i taget under veckan, tills någon märker det.'}
+  - {id: hard-do-002, level: hard, category: do, text: 'Spegla exakt allt en person gör i fem minuter utan att de upptäcker det.'}
+  - {id: hard-do-003, level: hard, category: do, text: 'Få någon att byta plats med dig vid bordet utan att du ber om det.'}
+  - {id: hard-do-004, level: hard, category: do, text: 'Få tre personer att klappa händerna samtidigt.'}
+  - {id: hard-do-005, level: hard, category: do, text: 'Göm en sak som tillhör någon och lägg tillbaka den innan de saknar den.'}
+  - {id: hard-do-006, level: hard, category: do, text: 'Få hela familjen att dansa samtidigt.'}
+  - {id: hard-do-007, level: hard, category: do, text: 'Gå in i varje rum baklänges under en hel dag.'}
+  - {id: hard-do-008, level: hard, category: do, text: 'Ta på dig samma kläder som någon annan, i smyg, så att ni är klädda lika.'}
+  - {id: hard-do-009, level: hard, category: do, text: 'Ställ alla stolar vid bordet en bit snett utan att någon ser dig göra det.'}
+  - {id: hard-do-010, level: hard, category: do, text: 'Få någon att laga mat åt dig utan att du ber om det rakt ut.'}
+  - {id: hard-do-011, level: hard, category: do, text: 'Byt ut ett foto i en ram mot ett annat utan att någon märker det på en dag.'}
+  - {id: hard-do-012, level: hard, category: do, text: 'Få alla vid bordet att lyfta sitt glas samtidigt.'}
+  - {id: hard-do-013, level: hard, category: do, text: 'Gör tio armhävningar på tre olika ställen under en dag utan att förklara varför.'}
+  - {id: hard-do-014, level: hard, category: do, text: 'Arrangera en överraskning för någon utan att de anar något.'}
+  - {id: hard-do-015, level: hard, category: do, text: 'Få någon att ha en hatt på sig en hel middag.'}
+  - {id: hard-do-016, level: hard, category: do, text: 'Ta exakt lika många tuggor som personen bredvid dig under en måltid.'}
+  - {id: hard-do-017, level: hard, category: do, text: 'Byt ut sockret mot ett annat sockerkärl utan att någon kommenterar det.'}
+  - {id: hard-do-018, level: hard, category: do, text: 'Få en person att följa med dig ut på en promenad tre dagar i rad.'}
+  - {id: hard-do-019, level: hard, category: do, text: 'Gör samma sak, till exempel att knäppa med fingrarna, varje gång någon säger ett visst ord en hel kväll.'}
+  - {id: hard-do-020, level: hard, category: do, text: 'Få någon att skratta så mycket att de måste torka tårarna.'}
+  - {id: hard-do-021, level: hard, category: do, text: 'Smyg in en liten leksak på varje familjefoto ni tar under veckan.'}
+  - {id: hard-do-022, level: hard, category: do, text: 'Ändra klockan i köket fem minuter och se om någon märker det, och ställ tillbaka den.'}
+  - {id: hard-do-023, level: hard, category: do, text: 'Få någon att bära en sak av dina kläder en hel dag.'}
+  - {id: hard-do-024, level: hard, category: do, text: 'Få tre personer att ta en gemensam selfie.'}
+  - {id: hard-do-025, level: hard, category: do, text: 'Ordna så att alla äter samma sak till frukost en dag.'}
+  - {id: hard-do-026, level: hard, category: do, text: 'Få någon att gå runt med en klisterlapp på ryggen i en timme utan att de märker det.'}
+  - {id: hard-do-027, level: hard, category: do, text: 'Gör en egen tidning med nyheter om familjen och dela ut den.'}
+  - {id: hard-do-028, level: hard, category: do, text: 'Spela in en kort video av varje person som säger "hej" utan att avslöja varför.'}
+  - {id: hard-do-029, level: hard, category: do, text: 'Få någon att sitta på golvet hela middagen.'}
+  - {id: hard-do-030, level: hard, category: do, text: 'Bygg något i hemlighet, till exempel en koja, och visa det i slutet av veckan.'}
+  - {id: hard-do-031, level: hard, category: do, text: 'Få två personer att byta plats med varandra vid bordet.'}
+  - {id: hard-do-032, level: hard, category: do, text: 'Gör en liten frukostbricka och servera någon på sängen.'}
+  - {id: hard-do-033, level: hard, category: do, text: 'Få någon att borsta tänderna samtidigt som du.'}
+  - {id: hard-do-034, level: hard, category: do, text: 'Ställ alla tandborstar i en ny ordning varje dag.'}
+  - {id: hard-do-035, level: hard, category: do, text: 'Få någon att använda en sked till något man brukar äta med gaffel.'}
+  - {id: hard-do-036, level: hard, category: do, text: 'Byt plats på all mat i kylen så att den står i alfabetisk ordning.'}
+  - {id: hard-do-037, level: hard, category: do, text: 'Få någon att ha strumpor i olika färger.'}
+  - {id: hard-do-038, level: hard, category: do, text: 'Ordna en spontan tävling som hela familjen deltar i.'}
+  - {id: hard-do-039, level: hard, category: do, text: 'Gör din egen medalj och ge den till någon för en vardaglig prestation.'}
+  - {id: hard-do-040, level: hard, category: do, text: 'Få alla i rummet att sitta tysta i trettio sekunder.'}
+  - {id: hard-do-041, level: hard, category: do, text: 'Lägg en liten lapp med ett citat på varje persons plats vid frukosten.'}
+  - {id: hard-do-042, level: hard, category: do, text: 'Gör ett hinder i hallen, till exempel med kuddar, som alla måste kliva över.'}
+  - {id: hard-do-043, level: hard, category: do, text: 'Få någon att ta på sig ett par solglasögon inomhus.'}
+  - {id: hard-do-044, level: hard, category: do, text: 'Ha en hemlig blinkning med en person som ingen annan förstår.'}
+  - {id: hard-do-045, level: hard, category: do, text: 'Få någon att imitera ett djur högt.'}
+  - {id: hard-do-046, level: hard, category: do, text: 'Skriv en lapp med en uppgift och få någon att utföra den utan att veta varför.'}
+  - {id: hard-do-047, level: hard, category: do, text: 'Lägg något i varje persons ficka eller väska under veckan.'}
+  - {id: hard-do-048, level: hard, category: do, text: 'Få alla i familjen att gå i en rad, som ett tåg, till matbordet.'}
+  - {id: hard-do-049, level: hard, category: do, text: 'Byt plats på alla tofflor i hallen.'}
+  - {id: hard-do-050, level: hard, category: do, text: 'Få någon att läsa högt för dig.'}
+  - {id: hard-do-051, level: hard, category: do, text: 'Gör en skattjakt med ledtrådar för någon.'}
+  - {id: hard-do-052, level: hard, category: do, text: 'Få någon att ha ett gosedjur i knät en hel tv-kväll.'}
+  - {id: hard-do-053, level: hard, category: do, text: 'Byt ut alla bilder på kylskåpet mot nya.'}
+  - {id: hard-do-054, level: hard, category: do, text: 'Få någon att gå på tå med dig genom ett rum.'}
+  - {id: hard-do-055, level: hard, category: do, text: 'Sätt en liten skylt med ett påhittat namn på ett rum, till exempel "Kontrollrummet".'}
+  - {id: hard-do-056, level: hard, category: do, text: 'Få hela familjen att äta med pinnar en måltid.'}
+  - {id: hard-do-057, level: hard, category: do, text: 'Gör en hemlig spellista och få någon att spela den.'}
+  - {id: hard-do-058, level: hard, category: do, text: 'Få någon att hjälpa dig att flytta en möbel.'}
+  - {id: hard-do-059, level: hard, category: do, text: 'Smyg in ett ord på en lapp i någons bok som bokmärke.'}
+  - {id: hard-do-060, level: hard, category: do, text: 'Få någon att ha på sig något rött varje dag i tre dagar.'}
+  - {id: hard-do-061, level: hard, category: do, text: 'Gör en egen "dagens rätt"-tavla och sätt upp den i köket.'}
+  - {id: hard-do-062, level: hard, category: do, text: 'Få alla att skåla med mjölk eller juice vid frukosten.'}
+  - {id: hard-do-063, level: hard, category: do, text: 'Gör en hälsning med samma rörelse till alla när de kommer hem en hel dag.'}
+  - {id: hard-do-064, level: hard, category: do, text: 'Få någon att gå ut och hämta posten med dig.'}
+  - {id: hard-do-065, level: hard, category: do, text: 'Byt plats på alla stolar runt bordet så att alla sitter på en ny plats.'}
+  - {id: hard-do-066, level: hard, category: do, text: 'Få någon att spela ett instrument eller låtsasinstrument med dig.'}
+  - {id: hard-do-067, level: hard, category: do, text: 'Ordna en minikonsert där du uppträder för familjen.'}
+  - {id: hard-do-068, level: hard, category: do, text: 'Få någon att baka något tillsammans med dig.'}
+  - {id: hard-do-069, level: hard, category: do, text: 'Lägg ut små lappar som bildar en pil till något du gömt.'}
+  - {id: hard-do-070, level: hard, category: do, text: 'Få någon att gå ut i trädgården eller på balkongen i bara strumporna.'}
+  - {id: hard-do-071, level: hard, category: do, text: 'Ta en bild av varje person i familjen när de gäspar.'}
+  - {id: hard-do-072, level: hard, category: do, text: 'Få någon att gå och lägga sig tidigare än vanligt.'}
+  - {id: hard-do-073, level: hard, category: do, text: 'Klä ut ett gosedjur i någons kläder och ställ det på deras plats.'}
+  - {id: hard-do-074, level: hard, category: do, text: 'Få alla att skratta på samma gång.'}
+  - {id: hard-do-075, level: hard, category: do, text: 'Gör en egen meny för middagen och lägg den på bordet.'}
+  - {id: hard-do-076, level: hard, category: do, text: 'Få någon att säga god natt till alla gosedjur i huset.'}
+  - {id: hard-do-077, level: hard, category: do, text: 'Byt plats på två personers kuddar.'}
+  - {id: hard-do-078, level: hard, category: do, text: 'Få någon att springa ett varv runt huset med dig.'}
+  - {id: hard-do-079, level: hard, category: do, text: 'Gör en "pausgymnastik" och få alla i rummet att göra den med dig.'}
+  - {id: hard-do-080, level: hard, category: do, text: 'Få någon att byta sitt vanliga glas mot ett ovanligt.'}
+  - {id: hard-do-081, level: hard, category: do, text: 'Lägg en pusselbit i någons ficka varje dag tills de har hela pusslet.'}
+  - {id: hard-do-082, level: hard, category: do, text: 'Få någon att låta dig välja deras kläder en dag.'}
+  - {id: hard-do-083, level: hard, category: do, text: 'Arrangera en bild av familjen där alla gör samma min.'}
+  - {id: hard-do-084, level: hard, category: do, text: 'Få någon att ta tre stora kliv baklänges.'}
+  - {id: hard-do-085, level: hard, category: do, text: 'Gör en tidsplan för en dag och få familjen att följa den.'}
+  - {id: hard-do-086, level: hard, category: do, text: 'Få någon att ha en penna bakom örat.'}
+  - {id: hard-do-087, level: hard, category: do, text: 'Ordna en filmkväll där du bestämmer allt, utan att det märks att det är ditt uppdrag.'}
+  - {id: hard-do-088, level: hard, category: do, text: 'Få någon att hoppa på ett ben.'}
+  - {id: hard-do-089, level: hard, category: do, text: 'Ändra placeringen av alla bestick i lådan.'}
+  - {id: hard-do-090, level: hard, category: do, text: 'Få en person att ge dig en piggyback eller bära dig en kort bit.'}
+  - {id: hard-do-091, level: hard, category: do, text: 'Gör en liten utställning av saker du hittat ute och få alla att titta på den.'}
+  - {id: hard-do-092, level: hard, category: do, text: 'Få någon att sitta i skräddarställning på en stol.'}
+  - {id: hard-do-093, level: hard, category: do, text: 'Skicka ett anonymt snällt meddelande till någon i familjen.'}
+  - {id: hard-do-094, level: hard, category: do, text: 'Få två personer att göra en hemlig handskakning.'}
+  - {id: hard-do-095, level: hard, category: do, text: 'Lägg en gåta under varje tallrik inför middagen.'}
+  - {id: hard-do-096, level: hard, category: do, text: 'Få någon att vinka till grannarna.'}
+  - {id: hard-do-097, level: hard, category: do, text: 'Få någon att flytta på en sak som du har ställt på ett konstigt ställe.'}
+  - {id: hard-do-098, level: hard, category: do, text: 'Bjud in till en låtsasbjudning med inbjudningskort.'}
+  - {id: hard-do-099, level: hard, category: do, text: 'Få alla vid bordet att använda servetter som hattar.'}
+  - {id: hard-do-100, level: hard, category: do, text: 'Ha på dig en sak som någon annan i familjen äger, utan att de märker det, en hel dag.'}
+  - {id: hard-do-101, level: hard, category: do, text: 'Gör om ett rum till en "restaurang" och servera mat.'}
+  - {id: hard-do-102, level: hard, category: do, text: 'Få någon att sjunga en låt i duschen så att du hör det.'}
+  - {id: hard-do-103, level: hard, category: do, text: 'Lägg en liten leksak i varje persons sko.'}
+  - {id: hard-do-104, level: hard, category: do, text: 'Få någon att dela sin efterrätt med dig.'}
+  - {id: hard-do-105, level: hard, category: do, text: 'Ordna ett lekfullt "rättegångsspel" om vem som åt upp sista kakan.'}
+  - {id: hard-do-106, level: hard, category: do, text: 'Få någon att ha på sig en mössa inomhus en hel kväll.'}
+  - {id: hard-do-107, level: hard, category: do, text: 'Byt ut en tavla eller poster mot en egen teckning.'}
+  - {id: hard-do-108, level: hard, category: do, text: 'Få någon att imitera dig.'}
+  - {id: hard-do-109, level: hard, category: do, text: 'Gör en mätning av allas längd och sätt märken på en dörrkarm.'}
+  - {id: hard-do-110, level: hard, category: do, text: 'Få någon att ta en bild på dig och en annan person.'}
+  - {id: hard-do-111, level: hard, category: do, text: 'Ta en promenad baklänges en kort bit utomhus och få någon att följa med.'}
+  - {id: hard-do-112, level: hard, category: do, text: 'Få någon att klättra upp på en stol med dig och se ut genom fönstret.'}
+  - {id: hard-do-113, level: hard, category: do, text: 'Ställ alla skor i ett mönster i hallen.'}
+  - {id: hard-do-114, level: hard, category: do, text: 'Få någon att bära ett gosedjur runt i en timme.'}
+  - {id: hard-do-115, level: hard, category: do, text: 'Byt plats på allas tandborstar i en dag, och byt tillbaka innan någon använder dem.'}
+  - {id: hard-do-116, level: hard, category: do, text: 'Få någon att dricka ur ett sugrör.'}
+  - {id: hard-do-117, level: hard, category: do, text: 'Ordna en "smakprovning" med något vanligt, som olika sorters bröd.'}
+  - {id: hard-do-118, level: hard, category: do, text: 'Få någon att göra en kullerbytta eller en hjulning.'}
+  - {id: hard-do-119, level: hard, category: do, text: 'Skapa en hemlig klubb och få minst två medlemmar.'}
+  - {id: hard-do-120, level: hard, category: do, text: 'Få någon att säga ditt namn med en annan röst.'}
+  - {id: hard-do-121, level: hard, category: do, text: 'Placera små pappershjärtan överallt i huset under en dag.'}
+  - {id: hard-do-122, level: hard, category: do, text: 'Få någon att ha på sig glasögon som inte är deras.'}
+  - {id: hard-do-123, level: hard, category: do, text: 'Gör en "tidskapsel" med familjen och gräv ner eller göm den.'}
+  - {id: hard-do-124, level: hard, category: do, text: 'Få någon att stå på ett ben medan ni pratar.'}
+  - {id: hard-do-125, level: hard, category: do, text: 'Lägg en liten present på trappan till grannen.'}
+  - {id: hard-do-126, level: hard, category: do, text: 'Få någon att sitta i ett annat rum än vanligt när ni äter.'}
+  - {id: hard-do-127, level: hard, category: do, text: 'Gör en fotoutställning med bilder från veckan.'}
+  - {id: hard-do-128, level: hard, category: do, text: 'Få någon att tävla i att stå på ett ben längst.'}
+  - {id: hard-do-129, level: hard, category: do, text: 'Byt ut maten på någons tallrik mot en lika stor portion av något annat medan de tittar bort.'}
+  - {id: hard-do-130, level: hard, category: do, text: 'Få någon att spela luftgitarr med dig.'}
+  - {id: hard-do-131, level: hard, category: do, text: 'Byt plats på två tallrikar vid dukningen så att någon får fel tallrik.'}
+  - {id: hard-do-132, level: hard, category: do, text: 'Få någon att ha på sig en halsduk inomhus.'}
+  - {id: hard-do-133, level: hard, category: do, text: 'Ordna en karaokekväll.'}
+  - {id: hard-do-134, level: hard, category: do, text: 'Få någon att följa ett påhittat recept som du har skrivit.'}
+  - {id: hard-do-135, level: hard, category: do, text: 'Gör en röstinspelning av alla som skrattar.'}
+  - {id: hard-do-136, level: hard, category: do, text: 'Få någon att gå med dig i kortaste möjliga steg genom ett rum.'}
+  - {id: hard-do-137, level: hard, category: do, text: 'Gör ett eget brädspel och få familjen att spela det.'}
+  - {id: hard-do-138, level: hard, category: do, text: 'Få någon att gå runt i huset med bara en sko.'}
+  - {id: hard-do-139, level: hard, category: do, text: 'Ordna en modevisning med kläder från garderoben.'}
+  - {id: hard-do-140, level: hard, category: do, text: 'Få någon att imitera en känd person.'}
+  - {id: hard-do-141, level: hard, category: do, text: 'Ställ ett glas vatten bredvid varje persons säng utan att de ser dig.'}
+  - {id: hard-do-142, level: hard, category: do, text: 'Få någon att spela "frysdans" med dig.'}
+  - {id: hard-do-143, level: hard, category: do, text: 'Byt plats på all frukt så att den ligger i en annan skål.'}
+  - {id: hard-do-144, level: hard, category: do, text: 'Få någon att hjälpa dig bära något som egentligen är lätt.'}
+  - {id: hard-do-145, level: hard, category: do, text: 'Ordna en pyjamasfrukost där alla har pyjamas på sig.'}
+  - {id: hard-do-146, level: hard, category: do, text: 'Få någon att säga hej till en främling.'}
+  - {id: hard-do-147, level: hard, category: do, text: 'Skriv en låt om familjen och spela upp den.'}
+  - {id: hard-do-148, level: hard, category: do, text: 'Få någon att ta en tupplur.'}
+  - {id: hard-do-149, level: hard, category: do, text: 'Gör en hinderbana i trädgården eller vardagsrummet.'}
+  - {id: hard-do-150, level: hard, category: do, text: 'Få någon att prata med dig i en låtsasdialekt.'}
+  - {id: hard-do-151, level: hard, category: do, text: 'Gör en egen flagga för familjen och häng upp den.'}
+  - {id: hard-do-152, level: hard, category: do, text: 'Få någon att sätta på sig något upp och ned, till exempel en keps.'}
+  - {id: hard-do-153, level: hard, category: do, text: 'Ordna en picknick inomhus på en filt.'}
+  - {id: hard-do-154, level: hard, category: do, text: 'Få någon att gå runt med en sked i munnen.'}
+  - {id: hard-do-155, level: hard, category: do, text: 'Gör en film med telefonen där alla i familjen är med.'}
+  - {id: hard-do-156, level: hard, category: do, text: 'Få någon att stänga av alla lampor och tända ljus.'}
+  - {id: hard-do-157, level: hard, category: do, text: 'Göm en leksak på ett ställe där någon hittar den varje dag.'}
+  - {id: hard-do-158, level: hard, category: do, text: 'Få någon att gå runt huset med armarna i luften.'}
+  - {id: hard-do-159, level: hard, category: do, text: 'Gör ett eget pussel av en bild och ge det till någon.'}
+  - {id: hard-do-160, level: hard, category: do, text: 'Få någon att låna ut sin telefon till dig en kort stund.'}
+  - {id: hard-do-161, level: hard, category: do, text: 'Ordna så att hela familjen tittar på en film du valt.'}
+  - {id: hard-do-162, level: hard, category: do, text: 'Få någon att byta frisyr.'}
+  - {id: hard-do-163, level: hard, category: do, text: 'Gör en egen glass eller smoothie och få alla att smaka.'}
+  - {id: hard-do-164, level: hard, category: do, text: 'Få någon att spela ett kortspel med dig.'}
+  - {id: hard-do-165, level: hard, category: do, text: 'Lägg ut spår av papperslappar från ett rum till ett annat.'}
+  - {id: hard-do-166, level: hard, category: do, text: 'Få någon att låta dig rita på deras hand.'}
+  - {id: hard-do-167, level: hard, category: do, text: 'Ordna en tävling i vem som kan vara tyst längst.'}
+  - {id: hard-do-168, level: hard, category: do, text: 'Få någon att springa med dig till ytterdörren när det ringer.'}
+  - {id: hard-do-169, level: hard, category: do, text: 'Gör en tårta, låtsastårta eller kaka till en påhittad högtid.'}
+  - {id: hard-do-170, level: hard, category: do, text: 'Få någon att bära en krona av papper.'}
+  - {id: hard-do-171, level: hard, category: do, text: 'Byt plats på alla leksaker i ett rum.'}
+  - {id: hard-do-172, level: hard, category: do, text: 'Få någon att dansa med dig i köket.'}
+  - {id: hard-do-173, level: hard, category: do, text: 'Ordna en "hemlig vän"-lek där alla drar ett namn.'}
+  - {id: hard-do-174, level: hard, category: do, text: 'Få någon att stå på huvudet eller göra en handstående.'}
+  - {id: hard-do-175, level: hard, category: do, text: 'Gör en ljudinspelning av huset en vanlig morgon och spela upp den för någon.'}
+  - {id: hard-do-176, level: hard, category: do, text: 'Få någon att göra en ansiktsmask av papper med dig.'}
+  - {id: hard-do-177, level: hard, category: do, text: 'Ordna så att alla har samma färg på sig en dag.'}
+  - {id: hard-do-178, level: hard, category: do, text: 'Få någon att följa med dig och plocka skräp ute.'}
+  - {id: hard-do-179, level: hard, category: do, text: 'Gör en karta över grannskapet och få någon att följa den.'}
+  - {id: hard-do-180, level: hard, category: do, text: 'Få någon att springa runt bordet.'}
+  - {id: hard-do-181, level: hard, category: do, text: 'Ordna ett eget litet "maraton" i trädgården.'}
+  - {id: hard-do-182, level: hard, category: do, text: 'Få någon att säga god morgon till dig på ett annat språk.'}
+  - {id: hard-do-183, level: hard, category: do, text: 'Byt plats på alla saker på ett skrivbord och lägg tillbaka dem.'}
+  - {id: hard-do-184, level: hard, category: do, text: 'Få någon att skriva sin namnteckning på ett "kontrakt" du har skrivit.'}
+  - {id: hard-do-185, level: hard, category: do, text: 'Ordna en sånglek där alla sjunger en rad var.'}
+  - {id: hard-do-186, level: hard, category: do, text: 'Få någon att gå på en rak linje på golvet med dig.'}
+  - {id: hard-do-187, level: hard, category: do, text: 'Gör ett eget tv-program där du intervjuar familjen.'}
+  - {id: hard-do-188, level: hard, category: do, text: 'Få någon att låna ut sin favoritbok till dig.'}
+  - {id: hard-do-189, level: hard, category: do, text: 'Låt hela familjen rita något tillsammans på ett stort papper.'}
+  - {id: hard-do-190, level: hard, category: do, text: 'Få någon att spela "hela havet stormar" med dig.'}
+  - {id: hard-do-191, level: hard, category: do, text: 'Byt plats på alla saker på diskbänken.'}
+  - {id: hard-do-192, level: hard, category: do, text: 'Få någon att visa dig hur man dansar en gammal dans.'}
+  - {id: hard-do-193, level: hard, category: do, text: 'Gör en "tacksamhetsvägg" med lappar från alla.'}
+  - {id: hard-do-194, level: hard, category: do, text: 'Få någon att göra en grimas på ett foto.'}
+  - {id: hard-do-195, level: hard, category: do, text: 'Ordna en kväll där alla berättar en historia var.'}
+  - {id: hard-do-196, level: hard, category: do, text: 'Få någon att knyta dina skor åt dig utan att du ber om det rakt ut.'}
+  - {id: hard-do-197, level: hard, category: do, text: 'Byt plats på två tavlor i hallen och se hur länge det tar innan någon märker det.'}
+  - {id: hard-do-198, level: hard, category: do, text: 'Få hela familjen att gå ut och titta på månen samtidigt.'}
+  - {id: hard-do-199, level: hard, category: do, text: 'Gör samma gest, till exempel att rätta till kragen, varje gång någon tittar på dig en hel middag.'}
+  - {id: hard-do-200, level: hard, category: do, text: 'Få någon att flytta sin stol närmare din utan att du ber om det.'}
