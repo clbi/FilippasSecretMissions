@@ -107,6 +107,15 @@ func (q *Queries) CreateMysteryScore(ctx context.Context, arg CreateMysteryScore
 	return i, err
 }
 
+const deleteOldMysteryVisits = `-- name: DeleteOldMysteryVisits :exec
+DELETE FROM mystery_visits WHERE last_seen < $1
+`
+
+func (q *Queries) DeleteOldMysteryVisits(ctx context.Context, lastSeen time.Time) error {
+	_, err := q.db.Exec(ctx, deleteOldMysteryVisits, lastSeen)
+	return err
+}
+
 const getMysteryPlayerByTokenHash = `-- name: GetMysteryPlayerByTokenHash :one
 SELECT id, token_hash, created_at, started_at FROM mystery_players WHERE token_hash = $1
 `
@@ -231,4 +240,45 @@ func (q *Queries) ListMysteryLeaderboard(ctx context.Context, arg ListMysteryLea
 		return nil, err
 	}
 	return items, nil
+}
+
+const recordMysteryVisit = `-- name: RecordMysteryVisit :exec
+INSERT INTO mystery_visits (player_id, day, ip, country, region, city, first_seen, last_seen)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+ON CONFLICT (player_id, day, ip) DO UPDATE SET
+    active_seconds = mystery_visits.active_seconds + CASE
+        WHEN EXCLUDED.last_seen > mystery_visits.last_seen
+         AND EXCLUDED.last_seen - mystery_visits.last_seen <= interval '75 seconds'
+        THEN extract(epoch FROM EXCLUDED.last_seen - mystery_visits.last_seen)::integer
+        ELSE 0 END,
+    last_seen = greatest(mystery_visits.last_seen, EXCLUDED.last_seen),
+    requests  = mystery_visits.requests + 1,
+    country   = COALESCE(NULLIF(EXCLUDED.country, ''), mystery_visits.country),
+    region    = COALESCE(NULLIF(EXCLUDED.region, ''), mystery_visits.region),
+    city      = COALESCE(NULLIF(EXCLUDED.city, ''), mystery_visits.city)
+`
+
+type RecordMysteryVisitParams struct {
+	PlayerID uuid.UUID
+	Day      pgtype.Date
+	Ip       string
+	Country  string
+	Region   string
+	City     string
+	Now      time.Time
+}
+
+// Ett anrop från spelaren. Tiden mellan två anrop inom 75 sekunder räknas som
+// aktiv tid (telefonen skickar hjärtslag varje minut när den är öppen).
+func (q *Queries) RecordMysteryVisit(ctx context.Context, arg RecordMysteryVisitParams) error {
+	_, err := q.db.Exec(ctx, recordMysteryVisit,
+		arg.PlayerID,
+		arg.Day,
+		arg.Ip,
+		arg.Country,
+		arg.Region,
+		arg.City,
+		arg.Now,
+	)
+	return err
 }

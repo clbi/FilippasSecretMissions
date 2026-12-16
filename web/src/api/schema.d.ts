@@ -477,6 +477,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mordgata/ping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hjärtslag medan telefonen är öppen (för speltid i /master)
+         * @description Gör ingenting utan cookien fsm_mordgata. Skapar aldrig en ny spelare.
+         */
+        post: operations["pingMystery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mordgata/guesses": {
         parameters: {
             query?: never;
@@ -930,6 +950,15 @@ export interface components {
             onLeaderboard: number;
             avgGuessesToSolve: number;
             suspects: components["schemas"]["MasterCount"][];
+            totalActiveSeconds: number;
+            avgActiveSeconds: number;
+            avgSolveSeconds: number;
+            medianSolveSeconds: number;
+            fastestSolveSeconds: number;
+            countries: components["schemas"]["MasterCount"][];
+            cities: components["schemas"]["MasterCount"][];
+            recentPlayers: components["schemas"]["MasterMysteryPlayer"][];
+            visitRetentionDays: number;
             leaderboard: components["schemas"]["MysteryLeaderboardEntry"][];
         };
         MasterDashboard: {
@@ -944,6 +973,21 @@ export interface components {
             recentGames: components["schemas"]["MasterGameSummary"][];
             topMissions: components["schemas"]["MasterTopMission"][];
             mystery: components["schemas"]["MasterMystery"];
+        };
+        MasterMysteryPlayer: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            lastSeen: string;
+            activeSeconds: number;
+            requests: number;
+            guesses: number;
+            solved: boolean;
+            /** @description 0 om inte löst */
+            solveSeconds: number;
+            scoreName: string;
+            ips: string[];
+            places: string[];
         };
     };
     responses: {
@@ -1672,6 +1716,24 @@ export interface operations {
                 };
             };
             429: components["responses"]["Error"];
+        };
+    };
+    pingMystery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     accuseSuspect: {

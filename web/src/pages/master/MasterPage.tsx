@@ -302,7 +302,19 @@ function DashboardBody({ d }: { d: MasterDashboard }) {
             }
             label="Snitt anklagelser till lösning"
           />
+          <Stat value={duration(m.totalActiveSeconds)} label="Total speltid" />
+          <Stat value={duration(m.avgActiveSeconds)} label="Speltid per spelare" />
+          <Stat value={m.solved ? duration(m.medianSolveSeconds) : '–'} label="Lösningstid (median)" />
+          <Stat value={m.solved ? duration(m.fastestSolveSeconds) : '–'} label="Snabbaste lösning" />
         </div>
+        <h3 className="master-h3">Länder</h3>
+        <Bars rows={m.countries.map((x) => ({ label: countryName(x.key), value: x.count }))} unit="spelare" />
+        <h3 className="master-h3">Orter</h3>
+        {m.cities.length === 0 ? (
+          <p className="master-muted">Inga orter än. De kommer från Cloudflare när platshuvudena är påslagna.</p>
+        ) : (
+          <Bars rows={m.cities.map((x) => ({ label: placeName(x.key), value: x.count }))} unit="spelare" />
+        )}
         <h3 className="master-h3">Mest anklagade</h3>
         <Bars rows={m.suspects.slice(0, 10).map((x) => ({ label: suspectName(x.key), value: x.count }))} />
         <h3 className="master-h3">Topplistan</h3>
@@ -316,7 +328,7 @@ function DashboardBody({ d }: { d: MasterDashboard }) {
                   {e.rank}. {e.name}
                 </span>
                 <span className="master-muted">
-                  {e.guesses} anklagelser · {dateTime(e.solvedAt)}
+                  {e.guesses} anklagelser · {duration(e.solveSeconds)} · {dateTime(e.solvedAt)}
                 </span>
               </li>
             ))}
@@ -324,9 +336,85 @@ function DashboardBody({ d }: { d: MasterDashboard }) {
         )}
       </Card>
 
+      <div className="master-span">
+        <Card title="Utredarna i mordgåtan" icon="🕵️">
+          <p className="master-muted">
+            De {m.recentPlayers.length} senast aktiva. Speltid räknas medan telefonen är öppen. IP och plats sparas i{' '}
+            {m.visitRetentionDays} dagar.
+          </p>
+          <div className="master-table-wrap">
+            <table className="master-table">
+              <thead>
+                <tr>
+                  <th>Namn</th>
+                  <th>Startade</th>
+                  <th>Senast aktiv</th>
+                  <th className="num">Speltid</th>
+                  <th className="num">Anklagelser</th>
+                  <th className="num">Löst på</th>
+                  <th>IP</th>
+                  <th>Plats</th>
+                </tr>
+              </thead>
+              <tbody>
+                {m.recentPlayers.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="master-muted">
+                      Inga utredare än.
+                    </td>
+                  </tr>
+                )}
+                {m.recentPlayers.map((p, i) => (
+                  <tr key={i}>
+                    <td>{p.scoreName || <span className="master-muted">–</span>}</td>
+                    <td>{dateTime(p.startedAt)}</td>
+                    <td>{dateTime(p.lastSeen)}</td>
+                    <td className="num">{duration(p.activeSeconds)}</td>
+                    <td className="num">{p.guesses}</td>
+                    <td className="num">{p.solved ? duration(p.solveSeconds) : '–'}</td>
+                    <td>{p.ips.join(', ') || '–'}</td>
+                    <td>{p.places.map(placeName).join(' · ') || '–'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+
       <p className="master-muted master-span">Uppdaterad {dateTime(d.generatedAt)}. Hämtas om varje minut.</p>
     </div>
   )
+}
+
+/** Sekunder som "2 d 3 h", "1 h 5 min", "4 min 10 s". */
+function duration(seconds: number) {
+  const s = Math.max(0, Math.round(seconds))
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  if (d) return `${d} d ${h} h`
+  if (h) return `${h} h ${m} min`
+  if (m) return `${m} min ${s % 60} s`
+  return `${s} s`
+}
+
+const regionNames = new Intl.DisplayNames(['sv'], { type: 'region' })
+function countryName(code: string) {
+  if (!code) return 'Okänt'
+  try {
+    return regionNames.of(code) ?? code
+  } catch {
+    return code
+  }
+}
+
+/** "Göteborg, Västra Götaland, SE" → landskoden sist blir landets namn. */
+function placeName(place: string) {
+  const parts = place.split(', ')
+  const last = parts[parts.length - 1]
+  if (/^[A-Z]{2}$/.test(last)) parts[parts.length - 1] = countryName(last)
+  return parts.join(', ')
 }
 
 function suspectName(id: string) {

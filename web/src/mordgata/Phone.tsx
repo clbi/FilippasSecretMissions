@@ -49,6 +49,14 @@ export function Phone({ onReplayIntro }: { onReplayIntro: () => void }) {
     mysteryApi.start().catch(() => {})
   }, [])
 
+  // Hjärtslag varje minut medan telefonen syns, för statistiken över speltid.
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      if (document.visibilityState === 'visible') mysteryApi.ping().catch(() => {})
+    }, 60_000)
+    return () => window.clearInterval(t)
+  }, [])
+
   useEffect(() => {
     if (open) sessionStorage.setItem('fsm.mordgata.app', open)
     else sessionStorage.removeItem('fsm.mordgata.app')
