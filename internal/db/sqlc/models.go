@@ -225,6 +225,12 @@ type Guess struct {
 	JudgedAt      *time.Time
 }
 
+type MasterSession struct {
+	TokenHash []byte
+	CreatedAt time.Time
+	ExpiresAt time.Time
+}
+
 type Mission struct {
 	ID        string
 	GameID    pgtype.UUID
