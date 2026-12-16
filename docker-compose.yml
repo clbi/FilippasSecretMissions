@@ -1,0 +1,31 @@
+# Lokal utveckling: `docker compose up --build`, öppna http://localhost:8080.
+# För frontend med hot reload: kör även `npm run dev` i web/ (http://localhost:5173).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fsm
+      POSTGRES_PASSWORD: fsm
+      POSTGRES_DB: fsm
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fsm"]
+      interval: 2s
+      retries: 30
+    volumes: [dbdata:/var/lib/postgresql/data]
+
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      FSM_DATABASE_URL: postgres://fsm:fsm@db:5432/fsm?sslmode=disable
+      FSM_BASE_URL: http://localhost:8080
+      FSM_SECURE_COOKIES: "false"
+    ports: ["8080:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  dbdata:
