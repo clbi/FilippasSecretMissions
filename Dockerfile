@@ -1,7 +1,7 @@
-# syntax=docker/dockerfile:1
 # Härdad, minimal image: statisk Go-binär med inbäddad React-app i distroless (inget skal, icke-root).
 
-FROM node:22-alpine AS web
+# Basimagerna hämtas från ECR:s spegel av Docker Hubs officiella imager (ingen hastighetsgräns i CI).
+FROM public.ecr.aws/docker/library/node:22-alpine AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -9,7 +9,7 @@ COPY api /src/api
 COPY web ./
 RUN npm run build
 
-FROM golang:1.26.12-alpine AS build
+FROM public.ecr.aws/docker/library/golang:1.26.12-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

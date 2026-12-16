@@ -14,6 +14,7 @@ const JudgePage = lazy(() => import('./pages/judge/JudgePage'))
 const RevealPage = lazy(() => import('./pages/reveal/RevealPage'))
 const DemoPage = lazy(() => import('./components/DemoPage'))
 const MysteryPage = lazy(() => import('./mordgata/MysteryPage'))
+const MasterPage = lazy(() => import('./pages/master/MasterPage'))
 
 export const routes = {
   start: () => '/',
@@ -27,6 +28,7 @@ export const routes = {
   judge: (code: string) => `/h/${code}/bedom`,
   demo: () => '/demo',
   mystery: () => '/mordgata',
+  master: () => '/master',
 }
 
 export default function App() {
@@ -46,6 +48,7 @@ export default function App() {
           <Route path="/h/:code/bedom" element={<JudgePage />} />
           <Route path="/demo" element={<DemoPage />} />
           <Route path="/mordgata" element={<MysteryPage />} />
+          <Route path="/master" element={<MasterPage />} />
           <Route path="*" element={<StartPage />} />
         </Routes>
       </Suspense>

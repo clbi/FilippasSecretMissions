@@ -511,6 +511,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/master/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logga in på /master (administratören)
+         * @description Sätter cookien fsm_master (HttpOnly, SameSite=Strict, Path=/api/master) i 12 timmar. Fem misslyckade försök per IP spärrar i en kvart.
+         */
+        post: operations["masterLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/master/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logga ut från /master */
+        post: operations["masterLogout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/master/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vem är inloggad på /master */
+        get: operations["getMasterMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/master/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Statistik över hela appen
+         * @description Bara siffror. Uppdragstext visas bara för spel som nått avslöjandet; gissningstext, PIN, tokens och nycklar skickas aldrig.
+         */
+        get: operations["getMasterDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -737,6 +811,104 @@ export interface components {
         };
         MysteryLeaderboard: {
             entries: components["schemas"]["MysteryLeaderboardEntry"][];
+        };
+        MasterLoginRequest: {
+            email: string;
+            password: string;
+        };
+        MasterMe: {
+            email: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        MasterCount: {
+            key: string;
+            count: number;
+        };
+        MasterTotals: {
+            games: number;
+            gamesByPhase: {
+                [key: string]: number;
+            };
+            gamesLast7Days: number;
+            players: number;
+            playersLast7Days: number;
+            avgPlayersPerGame: number;
+            assignments: number;
+            assignmentsSeen: number;
+            bankMissions: number;
+            customMissions: number;
+            excludedMissions: number;
+            missionLogs: number;
+            guesses: number;
+            guessesJudged: number;
+            guessesCorrect: number;
+        };
+        MasterDay: {
+            /** Format: date */
+            day: string;
+            games: number;
+            players: number;
+            guesses: number;
+            mysteryGuesses: number;
+        };
+        MasterGameSize: {
+            players: number;
+            games: number;
+        };
+        MasterCategoryCount: {
+            level: components["schemas"]["Level"];
+            category: components["schemas"]["Category"];
+            count: number;
+        };
+        MasterGameSummary: {
+            name: string;
+            phase: components["schemas"]["Phase"];
+            difficulty: components["schemas"]["Level"];
+            theme: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            phaseChangedAt: string;
+            players: number;
+            missionsSeen: number;
+            logs: number;
+            guesses: number;
+            guessesCorrect: number;
+        };
+        MasterTopMission: {
+            text: string;
+            level: components["schemas"]["Level"];
+            category: components["schemas"]["Category"];
+            times: number;
+            timesGuessed: number;
+        };
+        MasterMystery: {
+            players: number;
+            investigators: number;
+            guesses: number;
+            solved: number;
+            onLeaderboard: number;
+            avgGuessesToSolve: number;
+            suspects: components["schemas"]["MasterCount"][];
+            leaderboard: components["schemas"]["MysteryLeaderboardEntry"][];
+        };
+        MasterDashboard: {
+            /** Format: date-time */
+            generatedAt: string;
+            totals: components["schemas"]["MasterTotals"];
+            activity: components["schemas"]["MasterDay"][];
+            gamesByDifficulty: components["schemas"]["MasterCount"][];
+            gamesByTheme: components["schemas"]["MasterCount"][];
+            gameSizes: components["schemas"]["MasterGameSize"][];
+            assignmentsByCategory: components["schemas"]["MasterCategoryCount"][];
+            recentGames: components["schemas"]["MasterGameSummary"][];
+            topMissions: components["schemas"]["MasterTopMission"][];
+            mystery: components["schemas"]["MasterMystery"];
         };
     };
     responses: {
@@ -1518,6 +1690,94 @@ export interface operations {
                     "application/json": components["schemas"]["MysteryLeaderboard"];
                 };
             };
+        };
+    };
+    masterLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Inloggad */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterMe"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+        };
+    };
+    masterLogout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Utloggad */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMasterMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterMe"];
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
+    getMasterDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterDashboard"];
+                };
+            };
+            401: components["responses"]["Error"];
         };
     };
 }

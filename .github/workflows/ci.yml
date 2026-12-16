@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine # samma image, utan Docker Hubs hastighetsgräns
         env:
           POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
@@ -58,7 +58,9 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+      # Dockers inbyggda byggare: ingen buildkit-image behöver hämtas från Docker Hub.
       - uses: docker/setup-buildx-action@v3
+        with: { driver: docker }
       - name: Bygg image
         uses: docker/build-push-action@v6
         with:
