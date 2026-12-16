@@ -47,18 +47,30 @@ export default function RevealPage() {
   const isHost = !!hostKey.get(code)
   const playedSound = useRef(false)
 
+  // load() körs ofta flera gånger samtidigt (vid start och vid varje SSE-händelse).
+  // Bara det senaste anropet får uppdatera sidan, annars kan ett gammalt 409-svar
+  // skriva över ett nyare avslöjande och sidan fastnar på "har inte börjat än".
+  const latest = useRef(0)
   const load = useCallback(async () => {
+    const call = ++latest.current
     try {
       const r = await api<Reveal>(`/api/games/${code}/reveal`)
+      if (call !== latest.current) return
       setReveal(r)
       setWaiting(null)
       setError('')
     } catch (e) {
+      if (call !== latest.current) return
       if (e instanceof ApiError && e.status === 409) {
         try {
-          setWaiting(await api<GamePublic>(`/api/games/${code}`))
+          const g = await api<GamePublic>(`/api/games/${code}`)
+          if (call !== latest.current) return
+          // Avslöjandet hann börja mellan anropen: hämta det direkt.
+          if (g.phase === 'reveal' || g.phase === 'finished') return void load()
+          setWaiting(g)
           setError('')
         } catch (e2) {
+          if (call !== latest.current) return
           setError(e2 instanceof ApiError ? e2.message : 'Något gick fel.')
         }
       } else {

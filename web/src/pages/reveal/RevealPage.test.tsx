@@ -54,6 +54,23 @@ test('väntar om avslöjandet inte har börjat', async () => {
   expect(await screen.findByText('Avslöjandet har inte börjat än')).toBeInTheDocument()
 })
 
+test('fastnar inte på väntläget om avslöjandet börjar mellan anropen', async () => {
+  let calls = 0
+  mockApi({
+    // Första hämtningen sker precis innan spelledaren startar avslöjandet.
+    'GET /api/games/RYMD7K/reveal': () =>
+      ++calls === 1
+        ? { status: 409, body: { message: 'Inte än.' } }
+        : { body: { phase: 'reveal', revealIndex: 0, total: 2, entries: [] } },
+    'GET /api/games/RYMD7K': {
+      body: { code: 'RYMD7K', name: 'x', startsAt: '', endsAt: '', phase: 'reveal', theme: 'space', difficulty: 'easy', players: [], maxPlayers: 10 },
+    },
+  })
+  renderAt('/spel/RYMD7K/avslojande', '/spel/:code/avslojande', <RevealPage />)
+  expect(await screen.findByText('2 hemliga uppdrag ska avslöjas')).toBeInTheDocument()
+  expect(screen.queryByText('Avslöjandet har inte börjat än')).not.toBeInTheDocument()
+})
+
 test('visar uppdrag, gissningar i tidsordning med poäng, och loggen', async () => {
   mockApi({
     'GET /api/games/RYMD7K/reveal': { body: { phase: 'reveal', revealIndex: 1, total: 2, entries: [alvaEntry] } },
