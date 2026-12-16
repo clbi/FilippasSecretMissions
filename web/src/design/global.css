@@ -1,0 +1,12 @@
+/* Grundstil. Ström C (design) ersätter med det riktiga rymd- och jultemat. */
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  background: #0b1033;
+  color: #f4f6ff;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+}

@@ -1,0 +1,720 @@
+openapi: 3.1.0
+info:
+  title: Filippas Secret Missions API
+  version: 0.1.0
+  description: |
+    Kontraktet mellan Go-backend och React-frontend. Ändras bara med en PR som
+    uppdaterar både backend och frontend (kör `npm run gen:api` i web/).
+
+    Hemlighållning (ADR 0003): uppdragstext för andra deltagare skickas aldrig
+    före fasen `reveal`. Gissningar syns bara för den som skrev dem tills fasen
+    `judging`, då spelledaren ser dem.
+
+    Identitet (ADR 0002):
+    - Deltagare: HttpOnly-cookie `fsm_<KOD>` som sätts av join, login och session.
+    - Spelledare: `Authorization: Bearer <spelledarnyckel>` på alla /api/host-anrop.
+
+    Fel returneras som `Error` med svensk text i `message`, som kan visas direkt.
+servers:
+  - url: /
+tags:
+  - name: spel
+  - name: deltagare
+  - name: spelledare
+  - name: avslöjande
+
+paths:
+  /api/games:
+    post:
+      tags: [spel]
+      summary: Skapa ett spel
+      operationId: createGame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateGameRequest' }
+      responses:
+        '201':
+          description: Skapat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreateGameResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [spel]
+      summary: Publik info om ett spel
+      operationId: getGame
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GamePublic' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}/players:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [deltagare]
+      summary: Gå med i spelet (sätter deltagarcookie)
+      operationId: joinGame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JoinRequest' }
+      responses:
+        '201':
+          description: Med i spelet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}/login:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [deltagare]
+      summary: Logga in igen med namn och PIN (byte av telefon)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Inloggad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}/session:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [deltagare]
+      summary: Byt en personlig länk-token mot cookie
+      operationId: sessionFromLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200':
+          description: Inloggad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}/me:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [deltagare]
+      summary: Vem är jag i det här spelet
+      operationId: getMe
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}/me/mission:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [deltagare]
+      summary: Mitt eget uppdrag (bara mitt)
+      operationId: getMyMission
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mission' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409':
+          description: Uppdragen är inte utdelade än (fasen är lobby)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/games/{code}/me/mission/seen:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [deltagare]
+      summary: Markera att jag har tittat på mitt uppdrag
+      operationId: markMissionSeen
+      responses:
+        '204': { description: OK }
+
+  /api/games/{code}/me/logs:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [deltagare]
+      summary: Min privata logg
+      operationId: listMyLogs
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/LogEntry' }
+    post:
+      tags: [deltagare]
+      summary: "Jag gjorde det!"
+      operationId: addLog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 200 }
+      responses:
+        '201':
+          description: Loggat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LogEntry' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/games/{code}/me/guesses:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [deltagare]
+      summary: Mina gissningar (utan facit)
+      operationId: listMyGuesses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MyGuess' }
+    post:
+      tags: [deltagare]
+      summary: Lämna in en gissning (låses direkt, en per målperson)
+      operationId: submitGuess
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetId, text]
+              properties:
+                targetId: { type: string, format: uuid }
+                text: { type: string, minLength: 1, maxLength: 300 }
+      responses:
+        '201':
+          description: Inlämnad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyGuess' }
+        '409':
+          description: Redan gissat på den personen, eller gissningen är stängd
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/games/{code}/stats:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [spel]
+      summary: Startsidans siffror (inget som avslöjar vem som gjort vad)
+      operationId: getStats
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+
+  /api/games/{code}/events:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [spel]
+      summary: Server-Sent Events
+      description: |
+        Händelser (fältet `event`), data är JSON:
+        - `phase`   { "phase": Phase }
+        - `players` { "count": number }          (någon gick med)
+        - `stats`   Stats                        (någon loggade)
+        - `reveal`  { "index": number }          (spelledaren visade nästa)
+      operationId: events
+      responses:
+        '200':
+          description: text/event-stream
+
+  /api/games/{code}/reveal:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [avslöjande]
+      summary: Avslöjandet (bara i fasen reveal och finished)
+      description: I fasen reveal innehåller `entries` bara de deltagare som visats hittills (index < revealIndex). `scores` finns först i finished.
+      operationId: getReveal
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reveal' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/host/{code}:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [spelledare]
+      summary: Spelledarens vy (utan andras uppdrag och gissningar)
+      operationId: getHostView
+      security: [{ hostKey: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostView' }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [spelledare]
+      summary: Ändra inställningar (svårighetsgrad bara i lobby)
+      operationId: updateGame
+      security: [{ hostKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateGameRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostView' }
+
+  /api/host/{code}/missions:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [spelledare]
+      summary: Uppdragsbanken för spelets svårighetsgrad plus egna uppdrag
+      operationId: listHostMissions
+      security: [{ hostKey: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HostMission' }
+    post:
+      tags: [spelledare]
+      summary: Lägg till eget uppdrag (bara i lobby)
+      operationId: addCustomMission
+      security: [{ hostKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewMission' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostMission' }
+
+  /api/host/{code}/missions/{missionId}:
+    parameters:
+      - { $ref: '#/components/parameters/Code' }
+      - { name: missionId, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [spelledare]
+      summary: Välj bort eller ta tillbaka ett uppdrag (bara i lobby)
+      operationId: setMissionExcluded
+      security: [{ hostKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [excluded]
+              properties:
+                excluded: { type: boolean }
+      responses:
+        '204': { description: OK }
+    delete:
+      tags: [spelledare]
+      summary: Ta bort ett eget uppdrag (bara i lobby)
+      operationId: deleteCustomMission
+      security: [{ hostKey: [] }]
+      responses:
+        '204': { description: OK }
+
+  /api/host/{code}/start:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [spelledare]
+      summary: Starta spelet och dela ut uppdrag (lobby -> active)
+      operationId: startGame
+      security: [{ hostKey: [] }]
+      responses:
+        '204': { description: OK }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/host/{code}/close-guessing:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [spelledare]
+      summary: Stäng gissningen i förtid (active -> judging)
+      operationId: closeGuessing
+      security: [{ hostKey: [] }]
+      responses:
+        '204': { description: OK }
+
+  /api/host/{code}/judging:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    get:
+      tags: [spelledare]
+      summary: Alla gissningar att bedöma (bara i judging)
+      operationId: getJudging
+      security: [{ hostKey: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JudgingTarget' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/host/{code}/judging/{guessId}:
+    parameters:
+      - { $ref: '#/components/parameters/Code' }
+      - { name: guessId, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [spelledare]
+      summary: Bedöm en gissning
+      operationId: judgeGuess
+      security: [{ hostKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [correct]
+              properties:
+                correct: { type: boolean }
+      responses:
+        '204': { description: OK }
+
+  /api/host/{code}/reveal/start:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [spelledare]
+      summary: Börja avslöjandet (judging -> reveal, kräver att allt är bedömt)
+      operationId: startReveal
+      security: [{ hostKey: [] }]
+      responses:
+        '204': { description: OK }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/host/{code}/reveal/next:
+    parameters: [{ $ref: '#/components/parameters/Code' }]
+    post:
+      tags: [spelledare]
+      summary: Visa nästa deltagare (efter den sista -> finished)
+      operationId: revealNext
+      security: [{ hostKey: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [index, phase]
+                properties:
+                  index: { type: integer }
+                  phase: { $ref: '#/components/schemas/Phase' }
+
+components:
+  securitySchemes:
+    hostKey:
+      type: http
+      scheme: bearer
+
+  parameters:
+    Code:
+      name: code
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[A-HJ-NP-Z2-9]{6}$' }
+
+  responses:
+    Error:
+      description: Fel
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, description: Svensk text som kan visas för användaren }
+
+    Phase:
+      type: string
+      enum: [lobby, active, judging, reveal, finished]
+    Level:
+      type: string
+      enum: [easy, medium, hard]
+    Category:
+      type: string
+      enum: [say, do]
+    Theme:
+      type: string
+      enum: [space, christmas]
+
+    Avatar:
+      type: object
+      required: [color]
+      properties:
+        color: { type: string, description: Färgnamn ur designsystemet, t.ex. "red" }
+        hat: { type: string, description: Hatt/accessoar, t.ex. "none", "santa", "crown" }
+        emoji: { type: string, maxLength: 16 }
+
+    PlayerPublic:
+      type: object
+      required: [id, name, avatar, isHost]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        avatar: { $ref: '#/components/schemas/Avatar' }
+        isHost: { type: boolean }
+
+    CreateGameRequest:
+      type: object
+      required: [name, startsAt, endsAt, difficulty]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        difficulty: { $ref: '#/components/schemas/Level' }
+        goalCount: { type: [integer, 'null'], minimum: 1, maximum: 100 }
+        theme: { $ref: '#/components/schemas/Theme' }
+    CreateGameResponse:
+      type: object
+      required: [code, hostKey, joinUrl, hostUrl]
+      properties:
+        code: { type: string }
+        hostKey: { type: string, description: Visas en gång, spara i webbläsaren }
+        joinUrl: { type: string, description: "https://missions.tootit.se/g/KOD" }
+        hostUrl: { type: string, description: "https://missions.tootit.se/h/KOD#<hostKey>" }
+
+    UpdateGameRequest:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        endsAt: { type: string, format: date-time }
+        difficulty: { $ref: '#/components/schemas/Level' }
+        goalCount: { type: [integer, 'null'] }
+        theme: { $ref: '#/components/schemas/Theme' }
+
+    GamePublic:
+      type: object
+      required: [code, name, startsAt, endsAt, phase, theme, difficulty, players, maxPlayers]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        phase: { $ref: '#/components/schemas/Phase' }
+        theme: { $ref: '#/components/schemas/Theme' }
+        difficulty: { $ref: '#/components/schemas/Level' }
+        goalCount: { type: [integer, 'null'] }
+        players:
+          type: array
+          items: { $ref: '#/components/schemas/PlayerPublic' }
+        maxPlayers: { type: integer, const: 10 }
+
+    JoinRequest:
+      type: object
+      required: [name, avatar, pin]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 30 }
+        avatar: { $ref: '#/components/schemas/Avatar' }
+        pin: { type: string, pattern: '^[0-9]{4}$' }
+        hostKey: { type: string, description: Skickas om spelledaren går med som deltagare }
+    LoginRequest:
+      type: object
+      required: [name, pin]
+      properties:
+        name: { type: string }
+        pin: { type: string, pattern: '^[0-9]{4}$' }
+    SessionResponse:
+      type: object
+      required: [me, personalUrl]
+      properties:
+        me: { $ref: '#/components/schemas/Me' }
+        personalUrl: { type: string, description: "Personlig länk att spara: https://missions.tootit.se/p/KOD#<token>" }
+
+    Me:
+      type: object
+      required: [player, gameCode]
+      properties:
+        player: { $ref: '#/components/schemas/PlayerPublic' }
+        gameCode: { type: string }
+
+    Mission:
+      type: object
+      required: [text, category, level]
+      properties:
+        text: { type: string }
+        category: { $ref: '#/components/schemas/Category' }
+        level: { $ref: '#/components/schemas/Level' }
+
+    LogEntry:
+      type: object
+      required: [id, note, doneAt]
+      properties:
+        id: { type: integer }
+        note: { type: string }
+        doneAt: { type: string, format: date-time }
+
+    MyGuess:
+      type: object
+      required: [targetId, text, createdAt]
+      properties:
+        targetId: { type: string, format: uuid }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Stats:
+      type: object
+      required: [phase, totalLogs, playerCount, endsAt, serverTime]
+      properties:
+        phase: { $ref: '#/components/schemas/Phase' }
+        totalLogs: { type: integer, description: Antal utföranden i hela gruppen }
+        playerCount: { type: integer }
+        endsAt: { type: string, format: date-time }
+        serverTime: { type: string, format: date-time }
+        myLogs: { type: [integer, 'null'], description: Egna utföranden om anroparen är deltagare }
+        goalCount: { type: [integer, 'null'] }
+
+    HostPlayer:
+      allOf:
+        - $ref: '#/components/schemas/PlayerPublic'
+        - type: object
+          required: [hasSeenMission, guessesMade]
+          properties:
+            hasSeenMission: { type: boolean }
+            guessesMade: { type: integer }
+    HostView:
+      type: object
+      required: [game, players, excludedCount, customMissionCount]
+      properties:
+        game: { $ref: '#/components/schemas/GamePublic' }
+        players:
+          type: array
+          items: { $ref: '#/components/schemas/HostPlayer' }
+        excludedCount: { type: integer }
+        customMissionCount: { type: integer }
+
+    NewMission:
+      type: object
+      required: [text, category, level]
+      properties:
+        text: { type: string, minLength: 3, maxLength: 200 }
+        category: { $ref: '#/components/schemas/Category' }
+        level: { $ref: '#/components/schemas/Level' }
+    HostMission:
+      type: object
+      required: [id, text, category, level, custom, excluded]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        category: { $ref: '#/components/schemas/Category' }
+        level: { $ref: '#/components/schemas/Level' }
+        custom: { type: boolean }
+        excluded: { type: boolean }
+
+    JudgingGuess:
+      type: object
+      required: [id, guesser, text, createdAt]
+      properties:
+        id: { type: integer }
+        guesser: { $ref: '#/components/schemas/PlayerPublic' }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+        correct: { type: [boolean, 'null'] }
+    JudgingTarget:
+      type: object
+      required: [target, mission, guesses]
+      properties:
+        target: { $ref: '#/components/schemas/PlayerPublic' }
+        mission: { $ref: '#/components/schemas/Mission' }
+        guesses:
+          type: array
+          items: { $ref: '#/components/schemas/JudgingGuess' }
+
+    RevealEntry:
+      type: object
+      required: [player, mission, logs, guesses]
+      properties:
+        player: { $ref: '#/components/schemas/PlayerPublic' }
+        mission: { $ref: '#/components/schemas/Mission' }
+        logs:
+          type: array
+          items: { $ref: '#/components/schemas/LogEntry' }
+        guesses:
+          type: array
+          description: Alla gissningar på den här deltagaren, med tid och bedömning
+          items: { $ref: '#/components/schemas/JudgingGuess' }
+    Score:
+      type: object
+      required: [player, points, guessPoints, correctGuesses, firstInGameBonus, sneakBonus]
+      properties:
+        player: { $ref: '#/components/schemas/PlayerPublic' }
+        points: { type: integer, description: Totalt }
+        guessPoints: { type: integer, description: "Summa 3/2/1 för rätta gissningar efter ordning" }
+        correctGuesses: { type: integer }
+        firstInGameBonus: { type: boolean, description: Första rätta gissningen i hela spelet (+3) }
+        sneakBonus: { type: boolean, description: Ingen gissade rätt på ens uppdrag (+3) }
+        firstCorrectAt: { type: [string, 'null'], format: date-time, description: Avgör vid lika poäng }
+    Reveal:
+      type: object
+      required: [phase, revealIndex, total, entries]
+      properties:
+        phase: { $ref: '#/components/schemas/Phase' }
+        revealIndex: { type: integer }
+        total: { type: integer }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/RevealEntry' }
+        scores:
+          type: [array, 'null']
+          items: { $ref: '#/components/schemas/Score' }

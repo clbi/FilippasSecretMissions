@@ -86,8 +86,9 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 - Spelledaren visar avslöjandet på en surfplatta eller dator. Ett kort i taget: trumvirvel, sedan "Kalle hade uppdraget ...!", vilka som gissade rätt, och Kalles logg.
 - Efter bedömningen ser alla allas gissningar, om de var rätt eller fel, och när de skickades.
 - Poäng:
-  - **1 poäng per rätt gissning.**
-  - **3 bonuspoäng** om ingen gissade rätt på ens eget uppdrag.
+  - **Rätt gissning på en person**: den som först gissade rätt på personen får **3 poäng**, den andra **2 poäng**, alla senare **1 poäng**. Ordningen avgörs av när gissningen *skickades*, inte när spelledaren bedömde den.
+  - **Först i hela spelet**: den allra första rätta gissningen i spelet ger **3 bonuspoäng**.
+  - **Smygbonus**: **3 poäng** om ingen gissade rätt på ens eget uppdrag.
   - **Lika poäng**: vinnaren är den vars första rätta gissning skickades tidigast.
 - Topplista med vinnare och konfetti.
 
@@ -196,6 +197,6 @@ Varje fas blir ett antal GitHub-issues och mergas som egna PR:er. Alla faser byg
 7. Man kan gå med efter att spelet startat.
 8. Hela planen byggs direkt, ingen nedskalad första version. Bygget startar när Claes säger till.
 9. Bara fritextgissningar, ingen lista och inga lockbeten. Bara spelledaren bedömer, i slutet. Efter det ser alla allas gissningar och tider.
-10. Poäng: 1 per rätt gissning, 3 bonus om ingen gissade ens eget uppdrag, lika poäng avgörs av tidigaste rätta gissning.
+10. Poäng: 3/2/1 per rätt gissning efter ordning (skickad tid), 3 bonus för första rätta gissningen i spelet, 3 smygbonus om ingen gissade ens eget uppdrag, lika poäng avgörs av tidigaste rätta gissning. (Ersätter Q21, bekräftat av Claes 2026-12-16.)
 11. Den som inte hunnit gissa får inga poäng för det. Har alla gissat på alla före slutdatum avslutas gissningen tidigare.
 12. Ett barn ska också kunna vara spelledare, så spelledarvyn hålls lika enkel som resten.
