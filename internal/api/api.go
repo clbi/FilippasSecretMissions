@@ -12,13 +12,16 @@
 package api
 
 import (
+	"context"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/clbi/FilippasSecretMissions/internal/config"
 	"github.com/clbi/FilippasSecretMissions/internal/db/sqlc"
+	"github.com/clbi/FilippasSecretMissions/internal/sse"
 )
 
 // MaxPlayers är största antalet deltagare i ett spel (plan: 3–10).
@@ -44,6 +47,12 @@ type API struct {
 	Events Broker
 	// Now returnerar aktuell tid. Byts ut i tester.
 	Now func() time.Time
+	// OnJoin körs i samma transaktion som en ny deltagare skapas, efter att raden
+	// lagts in. Ström E använder den för att dela ut uppdrag direkt till sena
+	// deltagare (fasen active). Ett fel gör att deltagaren inte skapas.
+	OnJoin func(ctx context.Context, tx pgx.Tx, g sqlc.Game, p sqlc.Player) error
+
+	limits limits // hastighetsbegränsning, se identity.go
 }
 
 func New(pool *pgxpool.Pool, cfg config.Config) *API {
@@ -51,7 +60,7 @@ func New(pool *pgxpool.Pool, cfg config.Config) *API {
 		DB:     pool,
 		Q:      sqlc.New(pool),
 		Cfg:    cfg,
-		Events: NopBroker{},
+		Events: sse.NewHub(),
 		Now:    time.Now,
 	}
 }

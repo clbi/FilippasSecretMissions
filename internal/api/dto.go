@@ -114,3 +114,24 @@ type RevealDTO struct {
 	Entries     []RevealEntryDTO `json:"entries"`
 	Scores      []ScoreDTO       `json:"scores"`
 }
+
+type CreateGameResponseDTO struct {
+	Code    string `json:"code"`
+	HostKey string `json:"hostKey"`
+	JoinURL string `json:"joinUrl"`
+	HostURL string `json:"hostUrl"`
+}
+
+// HostPlayerDTO är PlayerPublic plus status. Aldrig uppdrag eller gissningstext.
+type HostPlayerDTO struct {
+	PlayerPublicDTO
+	HasSeenMission bool  `json:"hasSeenMission"`
+	GuessesMade    int64 `json:"guessesMade"`
+}
+
+type HostViewDTO struct {
+	Game               GamePublicDTO   `json:"game"`
+	Players            []HostPlayerDTO `json:"players"`
+	ExcludedCount      int64           `json:"excludedCount"`
+	CustomMissionCount int64           `json:"customMissionCount"`
+}
