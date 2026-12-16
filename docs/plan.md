@@ -59,7 +59,7 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 - Spelledaren går med som vanlig deltagare om hen vill spela.
 
 ### 3.3 Uppdragsbank
-- **800 uppdrag: 400 per kategori**, kategorierna **Säga något** och **Göra något**, nivåerna **Lätt** (passar barn), **Medel**, **Svår**, ungefär jämnt fördelade.
+- **1 200 uppdrag: 400 per nivå** (**Lätt** som passar barn, **Medel**, **Svår**), jämnt fördelade på kategorierna **Säga något** och **Göra något** (200 + 200 per nivå).
 - Lagras som en versionerad seed-fil (`missions/bank.sv.yaml`) som läses in vid migrering. Varje uppdrag har id, text, kategori, nivå och valfri "lockbete-lämplig"-flagga.
 - Svårighetsgrad på spelet styr urvalet: Lätt = bara lätta, Medel = lätta + medel, Svår = medel + svåra.
 - Spelledaren kan välja bort uppdrag och lägga till egna. **Egna uppdrag som spelledaren skrivit delas aldrig ut till spelledaren själv**, annars kan hen räkna ut något.
@@ -85,8 +85,12 @@ Fasbyten görs alltid på servern. Klienten får aldrig bestämma fas.
 
 ### 3.7 Avslöjande och poäng
 - Spelledaren visar avslöjandet på en surfplatta eller dator. Ett kort i taget: trumvirvel, sedan "Kalle hade uppdraget ...!", vilka som gissade rätt, och Kalles logg.
-- Poäng: **1 poäng per rätt gissning** och **3 bonuspoäng** om ingen gissade ens eget uppdrag.
-- **Lika poäng**: vinnaren är den som först svarade rätt (tidpunkten för den tidigaste rätta gissningen).
+- Alla gissningar, även felgissningar, visas för alla vid avslöjandet. Före dess ser bara den som gissade sin egen gissning.
+- **Poäng (håller på att klargöras med Claes):** det som är bestämt hittills är
+  - alla får fortsätta gissa på en deltagare även efter att någon gissat rätt, och tidpunkten avgör poängen: den som först gissar rätt på Kalle får Kalles poäng, senare rätta gissningar ger mindre;
+  - **3 bonuspoäng** om ingen gissar rätt på ens eget uppdrag;
+  - **3 bonuspoäng** till "den som klarar först" (exakt vad det gäller är inte bestämt än);
+  - exakt poängskala per placering bestäms innan fas 6 byggs.
 - Topplista med vinnare och konfetti.
 
 ---
@@ -175,7 +179,7 @@ Varje fas blir ett antal GitHub-issues och mergas som egna PR:er. Alla faser byg
 |---|---|---|
 | **0. Grund** | Go-modul, React/Vite, `go:embed`, migreringar, Dockerfile (distroless), `docker-compose.yml` med Postgres för utveckling, GitHub Actions | `docker compose up` visar en startsida och CI är grön |
 | **1. Skapa och gå med** | Designprototyp, skapa spel, spelkod, inbjudan (dela/SMS/QR), gå med, avatar, PIN, cookie | Två telefoner kan vara med i samma lobby |
-| **2. Uppdragsbank** | 800 uppdrag (400 Säga + 400 Göra) i seed-fil, filtrering på nivå, välja bort, egna uppdrag | Claes har godkänt banken |
+| **2. Uppdragsbank** | 1 200 uppdrag (400 per nivå, hälften Säga, hälften Göra) i seed-fil, filtrering på nivå, välja bort, egna uppdrag | Claes har godkänt banken |
 | **3. Utdelning** | Slumpad unik utdelning, "Tryck för att visa", läcktester | Ingen endpoint läcker andras uppdrag (testat) |
 | **4. Spelveckan** | Logga utförande, startsida med nedräkning och total, mål, automatisk fasövergång | Ett spel kan köras en vecka |
 | **5. Gissning** | Gissa när som helst med låsning, lista + lockbeten, sena deltagare, fritext, "ge rätt" av den gissade, sista gissning | Alla kan gissa på alla |
@@ -189,9 +193,11 @@ Varje fas blir ett antal GitHub-issues och mergas som egna PR:er. Alla faser byg
 
 1. ~~Gissningsläge väljs när spelet skapas.~~ Ersatt: man gissar en gång per deltagare, när som helst, och gissningen låses. Resultatet visas först vid avslöjandet.
 2. Inga falska uppdrag.
-3. Tre svårighetsnivåer, 400 uppdrag i varje kategori.
+3. Tre svårighetsnivåer, 1 200 uppdrag (400 per nivå).
 4. Spelet nås från internet på `https://missions.tootit.se`.
 5. Spelledaren spelar med och får inte se gissningar i förväg; fritext bedöms i slutet. Den som blir gissad på kan direkt ge rätt. Vid lika poäng vinner den som först svarade rätt.
 6. 3–10 deltagare per spel.
 7. Man kan gå med efter att spelet startat.
 8. Hela planen byggs direkt, ingen nedskalad första version. Bygget startar när Claes säger till.
+9. Fritextgissningar skickas till den som blir gissad, som trycker Rätt/Fel. Det som inte bedömts tar spelledaren vid avslöjandet. Felgissningar syns bara för den som gissade fram till avslöjandet, då ser alla allt.
+10. Poäng per deltagare efter vem som först gissade rätt; alla får fortsätta gissa. Detaljerna klargörs i stresstestet.
