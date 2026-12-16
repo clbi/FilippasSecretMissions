@@ -1,7 +1,6 @@
 // Delat mellan sidorna i ström H (gissa, bedöma, avslöja).
-// Ligger här tills ström C:s komponenter finns; kan bytas mot dem senare.
 import { useEffect, useRef } from 'react'
-import type { Phase, PlayerPublic, Schemas } from '../../../api/client'
+import type { Phase, Schemas } from '../../../api/client'
 
 export type JudgingGuess = Schemas['JudgingGuess']
 export type JudgingTarget = Schemas['JudgingTarget']
@@ -10,51 +9,6 @@ export type RevealEntry = Schemas['RevealEntry']
 export type Score = Schemas['Score']
 export type MyGuess = Schemas['MyGuess']
 export type HostView = Schemas['HostView']
-
-const colors: Record<string, string> = {
-  red: '#ff4d5e',
-  blue: '#3d7bff',
-  green: '#2ecc71',
-  yellow: '#ffd23f',
-  orange: '#ff9f1c',
-  purple: '#a259ff',
-  pink: '#ff6fb5',
-  cyan: '#2de2e6',
-  white: '#f4f6ff',
-  black: '#2b2f45',
-  brown: '#a0673a',
-  lime: '#b8f243',
-}
-
-const hats: Record<string, string> = {
-  santa: '🎅',
-  crown: '👑',
-  cap: '🧢',
-  tophat: '🎩',
-  party: '🥳',
-  wizard: '🧙',
-  helmet: '⛑️',
-}
-
-/** Enkel rund rymdkadett: färgad cirkel, hatt ovanpå och emoji på bröstet. */
-export function Avatar({ player, size = 48 }: { player: PlayerPublic; size?: number }) {
-  const bg = colors[player.avatar.color] ?? player.avatar.color ?? '#3d7bff'
-  const hat = player.avatar.hat ? hats[player.avatar.hat] : undefined
-  return (
-    <span
-      className="h-avatar"
-      style={{ width: size, height: size, background: bg, fontSize: size * 0.5 }}
-      aria-hidden="true"
-    >
-      {hat && (
-        <span className="h-avatar-hat" style={{ fontSize: size * 0.45 }}>
-          {hat}
-        </span>
-      )}
-      {player.avatar.emoji || player.name.slice(0, 1).toUpperCase()}
-    </span>
-  )
-}
 
 const timeFmt = new Intl.DateTimeFormat('sv-SE', {
   weekday: 'short',
@@ -115,6 +69,9 @@ export function useGameEvents(code: string | undefined, handlers: Handlers) {
     return () => es.close()
   }, [code])
 }
+
+export const categoryText = { say: 'Säga något', do: 'Göra något' } as const
+export const categoryIcon = { say: '💬', do: '🤸' } as const
 
 export const phaseText: Record<Phase, string> = {
   lobby: 'Spelet har inte börjat än.',

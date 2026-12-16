@@ -36,7 +36,8 @@ test('visar alla utom mig själv, och en inlämnad gissning är låst', async ()
   expect(boCard.querySelector('textarea')).toBeNull()
   expect(screen.getByRole('region', { name: 'Cleo' }).querySelector('textarea')).not.toBeNull()
   expect(screen.queryByRole('region', { name: 'Alva' })).toBeNull()
-  expect(screen.getByText('Du har gissat på 1 av 2')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2')
 })
 
 test('skickar en gissning först efter bekräftelse och låser den', async () => {

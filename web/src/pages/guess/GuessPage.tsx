@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError, type GamePublic, type Me, type PlayerPublic } from '../../api/client'
 import { routes } from '../../App'
-import { Avatar, formatTime, phaseText, useGameEvents, type MyGuess } from '../reveal/common/shared'
+import { Avatar, Button, buttonClass, Card, Notice, ProgressBar, Screen, Spinner, Stack, TextArea } from '../../components'
+import { formatTime, phaseText, useGameEvents, type MyGuess } from '../reveal/common/shared'
 import '../reveal/common/h.css'
 
 type Loaded = { game: GamePublic; me: Me; guesses: MyGuess[] }
@@ -34,18 +35,17 @@ export default function GuessPage() {
 
   if (error) {
     return (
-      <main className="h-page h-center">
-        <h1>🕵️ Krismötet</h1>
-        <p className="h-error">{error.message}</p>
+      <Screen kicker="Krismötet" title="🕵️ Gissa">
+        <Notice tone="danger">{error.message}</Notice>
         {error.status === 401 && (
-          <Link className="h-btn" to={routes.join(code)}>
+          <Link className={buttonClass({ block: true })} to={routes.join(code)}>
             🚀 Gå med eller logga in
           </Link>
         )}
-      </main>
+      </Screen>
     )
   }
-  if (!data) return <main className="h-page h-center">Laddar…</main>
+  if (!data) return <Spinner />
 
   const { game, me, guesses } = data
   const others = game.players.filter((p) => p.id !== me.player.id)
@@ -54,55 +54,52 @@ export default function GuessPage() {
   const done = others.filter((p) => byTarget.has(p.id)).length
 
   return (
-    <main className="h-page">
-      <p>
-        <Link to={routes.home(code)} className="h-muted">
+    <Screen
+      kicker="Krismötet"
+      title="🕵️ Gissa"
+      aside={
+        <Link to={routes.home(code)} className={buttonClass({ variant: 'ghost' })}>
           ← Tillbaka
         </Link>
-      </p>
-      <h1>🕵️ Krismötet</h1>
-      <p className="h-lead">
+      }
+    >
+      <p className="h-muted" style={{ margin: 0 }}>
         Vad tror du att de andra har för hemligt uppdrag? Skriv med egna ord. Du får bara gissa en
         gång per person, och gissningen låses direkt. Om du hade rätt får du veta vid avslöjandet.
       </p>
 
       {!open && (
-        <div className="h-card h-center">
-          <p>
-            {game.phase === 'lobby' ? phaseText.lobby : '🔒 Gissningen är stängd. '}
-            {game.phase !== 'lobby' && phaseText[game.phase]}
-          </p>
+        <Notice tone={game.phase === 'lobby' ? 'info' : 'warning'} icon={game.phase === 'lobby' ? '⏳' : '🔒'}>
+          {game.phase === 'lobby' ? phaseText.lobby : `Gissningen är stängd. ${phaseText[game.phase]}`}
           {(game.phase === 'reveal' || game.phase === 'finished') && (
-            <Link className="h-btn" to={routes.reveal(code)}>
-              🎉 Till avslöjandet
-            </Link>
+            <div style={{ marginTop: 12 }}>
+              <Link className={buttonClass()} to={routes.reveal(code)}>
+                🎉 Till avslöjandet
+              </Link>
+            </div>
           )}
-        </div>
+        </Notice>
       )}
 
-      {others.length > 0 && (
-        <>
-          <p className="h-muted h-center">
-            Du har gissat på {done} av {others.length}
-          </p>
-          <div className="h-progress" aria-hidden="true">
-            <div style={{ width: `${(done / others.length) * 100}%` }} />
-          </div>
-        </>
+      {others.length > 0 ? (
+        <ProgressBar value={done} max={others.length} label="Du har gissat på" />
+      ) : (
+        <Notice>Inga andra deltagare än.</Notice>
       )}
-      {others.length === 0 && <p className="h-center">Inga andra deltagare än.</p>}
 
-      {others.map((p) => (
-        <GuessCard
-          key={p.id}
-          code={code}
-          target={p}
-          guess={byTarget.get(p.id)}
-          open={open}
-          onSaved={(g) => setData((d) => d && { ...d, guesses: [...d.guesses, g] })}
-        />
-      ))}
-    </main>
+      <Stack>
+        {others.map((p) => (
+          <GuessCard
+            key={p.id}
+            code={code}
+            target={p}
+            guess={byTarget.get(p.id)}
+            open={open}
+            onSaved={(g) => setData((d) => d && { ...d, guesses: [...d.guesses, g] })}
+          />
+        ))}
+      </Stack>
+    </Screen>
   )
 }
 
@@ -141,61 +138,61 @@ function GuessCard({
     }
   }
 
-  const inputId = `guess-${target.id}`
   return (
-    <section className="h-card" aria-label={target.name}>
-      <div className="h-row">
-        <Avatar player={target} size={52} />
-        <div className="h-name">{target.name}</div>
-      </div>
+    <div role="region" aria-label={target.name}>
+      <Card glow={confirming}>
+        <div className="h-row">
+          <Avatar avatar={target.avatar} size={44} />
+          <div className="h-name">{target.name}</div>
+        </div>
 
-      {guess ? (
-        <div className="h-locked">
-          <div>🔒 Gissning inlämnad</div>
-          <div className="h-guess-text">”{guess.text}”</div>
-          <div className="h-muted">{formatTime(guess.createdAt)}</div>
-        </div>
-      ) : !open ? (
-        <p className="h-muted">Ingen gissning.</p>
-      ) : confirming ? (
-        <div className="h-locked">
-          <p>
-            Säker? Din gissning på <strong>{target.name}</strong> blir:
-          </p>
-          <div className="h-guess-text">”{trimmed}”</div>
-          <p className="h-muted">Den går inte att ändra efteråt.</p>
-          <div className="h-actions">
-            <button className="h-btn secondary" onClick={() => setConfirming(false)} disabled={busy}>
-              ✏️ Ändra
-            </button>
-            <button className="h-btn good" onClick={submit} disabled={busy}>
-              🔒 Lås gissningen
-            </button>
+        {guess ? (
+          <div className="h-locked">
+            <div>🔒 Gissning inlämnad</div>
+            <div className="h-guess-text">”{guess.text}”</div>
+            <div className="h-muted">{formatTime(guess.createdAt)}</div>
           </div>
-        </div>
-      ) : (
-        <>
-          <label htmlFor={inputId} className="h-muted" style={{ display: 'block', marginTop: 12 }}>
-            Jag tror att {target.name} ska…
-          </label>
-          <textarea
-            id={inputId}
-            className="h-textarea"
-            maxLength={300}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="t.ex. säga ”banan” tre gånger"
-          />
-          <button
-            className="h-btn wide"
-            disabled={trimmed.length === 0}
-            onClick={() => setConfirming(true)}
-          >
-            📨 Skicka gissning
-          </button>
-        </>
-      )}
-      {error && <p className="h-error">{error}</p>}
-    </section>
+        ) : !open ? (
+          <p className="h-muted">Ingen gissning.</p>
+        ) : confirming ? (
+          <div className="h-locked">
+            <p style={{ marginTop: 0 }}>
+              Säker? Din gissning på <strong>{target.name}</strong> blir:
+            </p>
+            <div className="h-guess-text">”{trimmed}”</div>
+            <p className="h-muted">Den går inte att ändra efteråt.</p>
+            <div className="h-actions">
+              <Button variant="secondary" icon="✏️" onClick={() => setConfirming(false)} disabled={busy}>
+                Ändra
+              </Button>
+              <Button icon="🔒" onClick={submit} disabled={busy}>
+                Lås gissningen
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div style={{ marginTop: 12 }}>
+            <TextArea
+              label={`Jag tror att ${target.name} ska…`}
+              maxLength={300}
+              rows={3}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="t.ex. säga ”banan” tre gånger"
+            />
+            <div style={{ marginTop: 12 }}>
+              <Button block icon="📨" disabled={trimmed.length === 0} onClick={() => setConfirming(true)}>
+                Skicka gissning
+              </Button>
+            </div>
+          </div>
+        )}
+        {error && (
+          <div style={{ marginTop: 12 }}>
+            <Notice tone="danger">{error}</Notice>
+          </div>
+        )}
+      </Card>
+    </div>
   )
 }
