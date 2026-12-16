@@ -11,7 +11,6 @@
 | **Uppdragsbanken** | Den färdiga samlingen uppdrag (1 200 st, 400 per nivå). Spelledaren kan välja bort och lägga till egna. | |
 | **Utdelning** | När servern slumpar ett unikt uppdrag till varje deltagare. | |
 | **Logg** | Deltagarens privata anteckningar om när uppdraget utfördes. Visas vid avslöjandet. | |
-| **Lockbete** | Ett uppdrag ur banken som inte delats ut men visas i gissningslistan. | |
-| **Gissning** | En deltagares gissning på en annan deltagares uppdrag, ur listan eller fritext. En per deltagare, kan lämnas när som helst och låses direkt. Resultatet visas först vid avslöjandet. | |
+| **Gissning** | En deltagares gissning på en annan deltagares uppdrag, skriven med egna ord (fritext). En per deltagare, kan lämnas när som helst och låses direkt. Bedöms av spelledaren när gissningen stängts; resultatet visas vid avslöjandet. | |
 | **Avslöjande** | Fasen där uppdragen visas en deltagare i taget och poängen räknas. | |
-| **Fas** | Spelets läge: Lobby, Aktiv, Sista gissning, Avslöjande, Avslutat. Styrs bara av servern. | status |
+| **Fas** | Spelets läge: Lobby, Aktiv, Bedömning, Avslöjande, Avslutat. Styrs bara av servern. | status |
