@@ -696,11 +696,13 @@ components:
           items: { $ref: '#/components/schemas/JudgingGuess' }
     Score:
       type: object
-      required: [player, points, correctGuesses, sneakBonus]
+      required: [player, points, guessPoints, correctGuesses, firstInGameBonus, sneakBonus]
       properties:
         player: { $ref: '#/components/schemas/PlayerPublic' }
-        points: { type: integer }
+        points: { type: integer, description: Totalt }
+        guessPoints: { type: integer, description: "Summa 3/2/1 för rätta gissningar efter ordning" }
         correctGuesses: { type: integer }
+        firstInGameBonus: { type: boolean, description: Första rätta gissningen i hela spelet (+3) }
         sneakBonus: { type: boolean, description: Ingen gissade rätt på ens uppdrag (+3) }
         firstCorrectAt: { type: [string, 'null'], format: date-time, description: Avgör vid lika poäng }
     Reveal:

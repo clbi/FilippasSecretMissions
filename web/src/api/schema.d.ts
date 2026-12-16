@@ -605,8 +605,13 @@ export interface components {
         };
         Score: {
             player: components["schemas"]["PlayerPublic"];
+            /** @description Totalt */
             points: number;
+            /** @description Summa 3/2/1 för rätta gissningar efter ordning */
+            guessPoints: number;
             correctGuesses: number;
+            /** @description Första rätta gissningen i hela spelet (+3) */
+            firstInGameBonus: boolean;
             /** @description Ingen gissade rätt på ens uppdrag (+3) */
             sneakBonus: boolean;
             /**

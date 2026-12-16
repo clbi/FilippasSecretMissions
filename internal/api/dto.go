@@ -98,11 +98,13 @@ type RevealEntryDTO struct {
 }
 
 type ScoreDTO struct {
-	Player         PlayerPublicDTO `json:"player"`
-	Points         int             `json:"points"`
-	CorrectGuesses int             `json:"correctGuesses"`
-	SneakBonus     bool            `json:"sneakBonus"`
-	FirstCorrectAt *time.Time      `json:"firstCorrectAt"`
+	Player           PlayerPublicDTO `json:"player"`
+	Points           int             `json:"points"`
+	GuessPoints      int             `json:"guessPoints"`
+	CorrectGuesses   int             `json:"correctGuesses"`
+	FirstInGameBonus bool            `json:"firstInGameBonus"`
+	SneakBonus       bool            `json:"sneakBonus"`
+	FirstCorrectAt   *time.Time      `json:"firstCorrectAt"`
 }
 
 type RevealDTO struct {
