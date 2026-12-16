@@ -28,3 +28,6 @@ G och H bygger mot API-kontraktet och kan börja direkt (mocka `api()` i tester)
 | **H Frontend 2** | `web/src/pages/{guess,judge,reveal}/**` | Gissa, bedöma (enkelt nog för ett barn), avslöjande på storskärm, allas gissningar och tider, topplista med konfetti |
 | **I Drift** | `deploy/**` | Postgres, appen och Caddy (TLS för `missions.tootit.se`) i Proxmox, backup, uppdateringsrutin |
 | **J Helhetstest** | `e2e/**` | Playwright med 3 deltagare från skapa till topplista, plus läcktester |
+
+**K. Mordgåtan (dödskallen, fristående)**
+Äger `internal/mordgata/`, `internal/db/queries/mordgata.sql`, `migrations/00002_mordgata.sql` och `web/src/mordgata/`. Egna tabeller (`mystery_*`), egna endpoints under `/api/mordgata/` och egen cookie `fsm_mordgata`. Rör inte Secret Missions-spelen. Innehållet (storyn) finns i `web/src/mordgata/content/`; facit och vem som är mördaren finns bara i `internal/mordgata/case.go`.

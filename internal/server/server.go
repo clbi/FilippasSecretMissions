@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/clbi/FilippasSecretMissions/internal/api"
+	"github.com/clbi/FilippasSecretMissions/internal/mordgata"
 	"github.com/clbi/FilippasSecretMissions/web"
 )
 
@@ -21,6 +22,7 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 func New(a *api.API, health http.HandlerFunc) http.Handler {
 	mux := http.NewServeMux()
 	a.Register(mux)
+	mordgata.New(a.DB, a.Cfg.BaseURL, a.Cfg.SecureCookies).Register(mux)
 	mux.HandleFunc("GET /healthz", health)
 	mux.Handle("/", spa())
 	return securityHeaders(mux)

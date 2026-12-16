@@ -22,6 +22,7 @@ tags:
   - name: deltagare
   - name: spelledare
   - name: avslöjande
+  - name: mordgåta
 
 paths:
   /api/games:
@@ -459,6 +460,69 @@ paths:
                   index: { type: integer }
                   phase: { $ref: '#/components/schemas/Phase' }
 
+  /api/mordgata/state:
+    get:
+      tags: [mordgåta]
+      summary: Min utredning (anonym spelare via cookien fsm_mordgata)
+      description: Utan cookie returneras en tom utredning. `solution` skickas bara när gåtan är löst.
+      operationId: getMysteryState
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MysteryState' }
+  /api/mordgata/guesses:
+    post:
+      tags: [mordgåta]
+      summary: Anklaga en misstänkt (en per dag, svensk tid)
+      description: Skapar en anonym spelare och sätter cookien fsm_mordgata vid första anklagelsen.
+      operationId: accuseSuspect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MysteryAccuseRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MysteryAccuseResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/mordgata/score:
+    post:
+      tags: [mordgåta]
+      summary: Skriv sitt namn på topplistan (bara efter löst gåta, en gång)
+      operationId: submitMysteryScore
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MysteryScoreRequest' }
+      responses:
+        '200':
+          description: Topplistan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MysteryLeaderboard' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/mordgata/leaderboard:
+    get:
+      tags: [mordgåta]
+      summary: Topplistan, färst anklagelser först
+      operationId: getMysteryLeaderboard
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MysteryLeaderboard' }
+
 components:
   securitySchemes:
     hostKey:
@@ -718,3 +782,50 @@ components:
         scores:
           type: [array, 'null']
           items: { $ref: '#/components/schemas/Score' }
+
+    MysteryGuess:
+      type: object
+      required: [suspectId, correct, at]
+      properties:
+        suspectId: { type: string }
+        correct: { type: boolean }
+        at: { type: string, format: date-time }
+    MysteryState:
+      type: object
+      required: [guesses, solved, canGuessToday, nextGuessAt]
+      properties:
+        guesses: { type: array, items: { $ref: '#/components/schemas/MysteryGuess' } }
+        solved: { type: boolean }
+        canGuessToday: { type: boolean }
+        nextGuessAt: { type: string, format: date-time }
+        solution: { type: array, items: { type: string }, description: Bara när gåtan är löst }
+        scoreName: { type: string, description: Namnet på topplistan, om det är inskrivet }
+    MysteryAccuseRequest:
+      type: object
+      required: [suspectId]
+      properties:
+        suspectId: { type: string }
+    MysteryAccuseResponse:
+      type: object
+      required: [correct, state]
+      properties:
+        correct: { type: boolean }
+        state: { $ref: '#/components/schemas/MysteryState' }
+    MysteryScoreRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 24 }
+    MysteryLeaderboardEntry:
+      type: object
+      required: [rank, name, guesses, solvedAt]
+      properties:
+        rank: { type: integer }
+        name: { type: string }
+        guesses: { type: integer }
+        solvedAt: { type: string, format: date-time }
+    MysteryLeaderboard:
+      type: object
+      required: [entries]
+      properties:
+        entries: { type: array, items: { $ref: '#/components/schemas/MysteryLeaderboardEntry' } }
